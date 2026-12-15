@@ -29,3 +29,14 @@ test("CI normalizes DAB projection before running strict gates", () => {
 test("CI checks that normalize did not change tracked files", () => {
   assert.match(workflow, /git diff --exit-code/);
 });
+
+test("gate snapshot requires npm run check as the lint command", () => {
+  assert.deepEqual(gateSnapshot.gates.code.commands.lint, {
+    command: "npm run check",
+    mode: "required"
+  });
+});
+
+test("gate snapshot classifies PRIVACY.md as documentation", () => {
+  assert.ok(gateSnapshot.gates.change.paths.docs.includes("PRIVACY.md"));
+});

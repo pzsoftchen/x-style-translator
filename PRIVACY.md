@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-15
 
-This privacy policy describes how the **X Style Translator (BYOK)** Chrome extension handles data. It is written as a template for the Chrome Web Store listing; replace the contact placeholder before publishing.
+This privacy policy describes how the **X Style Translator (BYOK)** Chrome extension handles data for the Chrome Web Store listing.
 
 ## What the extension handles
 
@@ -42,4 +42,4 @@ If a future version introduces a hosted translation service, account system, or 
 
 ## Contact
 
-[YOUR CONTACT EMAIL]
+pzsoftchen@gmail.com

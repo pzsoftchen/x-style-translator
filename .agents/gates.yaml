@@ -7,6 +7,9 @@ gates:
       test:
         command: npm test
         mode: required
+      lint:
+        command: npm run check
+        mode: required
   docs:
     mode: check
   change:
@@ -23,3 +26,10 @@ gates:
         - dab.yaml
         - scripts/dab-check.mjs
         - scripts/dab-gates.json
+      docs:
+        - "**/docs/**"
+        - "**/README*"
+        - "**/CHANGELOG*"
+        - "**/AGENTS.md"
+        - "**/CONTRIBUTING*"
+        - PRIVACY.md
