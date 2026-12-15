@@ -1,0 +1,25 @@
+version: 1
+gates:
+  source:
+    mode: required
+  code:
+    commands:
+      test:
+        command: npm test
+        mode: required
+  docs:
+    mode: check
+  change:
+    mode: advisory
+    checks:
+      - tests
+      - docs
+    base: origin/main
+    paths:
+      code:
+        - .agents/**
+        - .github/**
+        - .gitignore
+        - dab.yaml
+        - scripts/dab-check.mjs
+        - scripts/dab-gates.json

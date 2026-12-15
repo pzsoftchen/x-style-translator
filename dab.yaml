@@ -1,0 +1,59 @@
+version: 2
+scope: project
+project:
+  id: "x-style-translator"
+  name: "x-style-translator"
+profile: generic
+docs:
+  language: auto
+targets:
+  - provider: claude-code
+    enabled: true
+    options:
+      minVersion: 2.1.277
+      instructions: symlink
+paths:
+  agents: .agents
+  claude: .claude
+generated:
+  dabVersion: 0.2.1
+  targets:
+    - provider: claude-code
+      settings:
+        path: .claude/settings.json
+        sha256: ded36188727995ab65486bc0c178e688a2f16933f9d36ce5f22e6fc9a0a10804
+      instructions:
+        path: .claude/CLAUDE.md
+        mode: symlink
+        sha256: f3887b0c99e50859a4e627faaffc7f38b142525f26293a5a32ace426bd92eb23
+      projections:
+        - kind: skill
+          name: dab-agents-writing
+          source: .agents/skills/dab-agents-writing
+          target: .claude/skills/dab-agents-writing
+          link: symlink
+          sourceSha256: 2dee84969b8dbdac7b9340dfb02b803979525b832eada3d718a86bfe216175d0
+        - kind: skill
+          name: dab-architecture-writing
+          source: .agents/skills/dab-architecture-writing
+          target: .claude/skills/dab-architecture-writing
+          link: symlink
+          sourceSha256: 8e5bae410c7d8987e6c3066cbb18b91be02a69f5130ca34ff7d34de3b0be09bd
+        - kind: skill
+          name: dab-decision-notes
+          source: .agents/skills/dab-decision-notes
+          target: .claude/skills/dab-decision-notes
+          link: symlink
+          sourceSha256: 0258565eff96bcb46b8a6afc1f60b540a51df4b76ee87779b58299f5abf37726
+        - kind: skill
+          name: dab-doc-writing
+          source: .agents/skills/dab-doc-writing
+          target: .claude/skills/dab-doc-writing
+          link: symlink
+          sourceSha256: d7c4928bd8fc54f0faa304979dd36a4f24e7f52dbcfd3ae5c17cd9b13f60dce5
+        - kind: skill
+          name: dab-self-governance
+          source: .agents/skills/dab-self-governance
+          target: .claude/skills/dab-self-governance
+          link: symlink
+          sourceSha256: 301704a4550ac558ca2e3d37c52934dde18307876ce8ec1579d4a6d2f168bd89

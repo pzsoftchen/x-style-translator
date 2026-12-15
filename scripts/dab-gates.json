@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "generated": {
+    "dabVersion": "0.2.1",
+    "sha256": "11530cdfb7236a2c1fe821527d5d89f769720c434fccc71a38287d8295fe312d"
+  },
+  "gates": {
+    "source": {
+      "mode": "required"
+    },
+    "code": {
+      "commands": {
+        "test": {
+          "command": "npm test",
+          "mode": "required"
+        }
+      }
+    },
+    "docs": {
+      "mode": "check"
+    },
+    "change": {
+      "mode": "advisory",
+      "checks": [
+        "tests",
+        "docs"
+      ],
+      "base": "origin/main",
+      "paths": {
+        "code": [
+          ".agents/**",
+          ".github/**",
+          ".gitignore",
+          "dab.yaml",
+          "scripts/dab-check.mjs",
+          "scripts/dab-gates.json"
+        ],
+        "tests": [
+          "**/test/**",
+          "**/tests/**",
+          "**/__tests__/**",
+          "**/androidTest/**",
+          "**/*.test.*",
+          "**/*.spec.*"
+        ],
+        "docs": [
+          "**/docs/**",
+          "**/README*",
+          "**/CHANGELOG*",
+          "**/AGENTS.md",
+          "**/CONTRIBUTING*"
+        ],
+        "notes": [
+          ".agents/notes/**"
+        ]
+      },
+      "ignore": [
+        ".claude/**",
+        "**/dist/**",
+        "**/build/**",
+        "**/node_modules/**",
+        "pnpm-lock.yaml",
+        "package-lock.json",
+        "yarn.lock",
+        "bun.lockb"
+      ]
+    }
+  }
+}
