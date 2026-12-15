@@ -1,0 +1,31 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const workflow = readFileSync(
+  new URL("../.github/workflows/dab.yml", import.meta.url),
+  "utf8"
+);
+const gateSnapshot = JSON.parse(
+  readFileSync(new URL("../scripts/dab-gates.json", import.meta.url), "utf8")
+);
+
+test("CI uses the DAB version pinned by the gate snapshot", () => {
+  const pinned = gateSnapshot.generated.dabVersion;
+  assert.match(
+    workflow,
+    new RegExp(`@saydone/dab@${pinned.replaceAll(".", "\\.")} normalize`)
+  );
+});
+
+test("CI normalizes DAB projection before running strict gates", () => {
+  const normalizeIndex = workflow.indexOf("normalize");
+  const gateIndex = workflow.indexOf("node scripts/dab-check.mjs --strict");
+  assert.notEqual(normalizeIndex, -1);
+  assert.notEqual(gateIndex, -1);
+  assert.ok(normalizeIndex < gateIndex);
+});
+
+test("CI checks that normalize did not change tracked files", () => {
+  assert.match(workflow, /git diff --exit-code/);
+});
