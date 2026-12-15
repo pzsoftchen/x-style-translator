@@ -70,5 +70,5 @@
 - 语法检查：`npm run check`
 - 构建：无构建步骤，Chrome 直接加载本目录（README.md）。
 - Lint/Typecheck：仓库未提供独立脚本；`npm run check` 对源文件执行 `node --check` 语法检查。
-- 门禁：`node scripts/dab-check.mjs --strict`
+- 门禁：`node scripts/dab-check.mjs --strict`（code 门禁运行 `npm test` 与 `npm run check`）
 - 手工检查：在 Chrome 开发者模式加载扩展，配置 API Key 后在 X 发帖或回复框连按三次空格，检查预览、替换/复制和错误提示（README.md）。
