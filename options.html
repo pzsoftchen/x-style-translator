@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>X Style Translator 设置</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="hero">
+        <img class="logo" src="icons/icon48.png" width="48" height="48" alt="" />
+        <div>
+          <div class="eyebrow">BYOK · v0.1</div>
+          <h1>X Style Translator</h1>
+          <p class="subtitle">
+            在 X 的发帖 / 回复框里用中文（或其他语言）写，连按三次空格，检查英文预览后一键替换。
+          </p>
+        </div>
+      </header>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>模型服务</h2>
+          <span class="pill">Key 只存本地</span>
+        </div>
+        <p class="hint">
+          API Key 只保存在这台浏览器的本地存储中。翻译请求由扩展直接发送给你选择的服务商，不经过本扩展开发者的服务器。
+        </p>
+
+        <div class="field">
+          <label for="provider">服务商</label>
+          <select id="provider">
+            <option value="openai">OpenAI</option>
+            <option value="deepseek">DeepSeek</option>
+            <option value="openrouter">OpenRouter</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="apiKey">API Key</label>
+          <div class="input-row">
+            <input
+              id="apiKey"
+              type="password"
+              placeholder="sk-..."
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+            />
+            <button id="toggleKey" class="btn ghost" type="button">显示</button>
+          </div>
+          <p class="hint">
+            <a id="keyLink" href="https://platform.openai.com/api-keys" target="_blank" rel="noreferrer">获取 API Key</a>
+            · 切换服务商后会清空当前 Key，避免把 Key 发给错误的服务商。
+          </p>
+        </div>
+
+        <div class="field">
+          <label for="model">模型</label>
+          <input
+            id="model"
+            type="text"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+          />
+          <p class="hint" id="modelHint"></p>
+        </div>
+
+        <div class="actions">
+          <button id="save" class="btn primary" type="button">保存设置</button>
+          <button id="test" class="btn secondary" type="button">测试连接</button>
+          <span id="status" class="status" role="status" aria-live="polite"></span>
+        </div>
+
+        <pre id="testOutput" class="test-output" hidden></pre>
+        <p class="hint">
+          “测试连接”会发送一条示例文本，产生极少量 token 费用。若失败，请检查 Key、模型名或网络/代理。
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>怎么用</h2>
+        <ol class="steps">
+          <li>在 <strong>x.com</strong> 的发帖或回复输入框里用中文（或其他语言）写内容。</li>
+          <li>快速连按 <kbd>空格</kbd> 三次。</li>
+          <li>在右下角预览里检查译文，点“替换输入框”。</li>
+        </ol>
+        <p class="hint">
+          当前只支持 X 的发帖 / 回复输入框（<code>tweetTextarea_*</code>），不会改动搜索框、私信或邮件。
+        </p>
+      </section>
+
+      <footer class="footer">
+        <p>
+          本扩展使用用户自己的模型 API Key（BYOK），开发者服务器不会收到你的输入文本。本扩展与 X Corp. 无关联。
+          使用前请阅读各模型服务商的隐私政策。
+        </p>
+      </footer>
+    </main>
+    <script src="options.js" type="module"></script>
+  </body>
+</html>
