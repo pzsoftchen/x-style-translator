@@ -63,6 +63,12 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
       - name: Download extension package
         uses: actions/download-artifact@v8
         with:

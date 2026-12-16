@@ -63,7 +63,10 @@ test("release workflow validates tags and builds the extension package", () => {
   );
   assert.match(releaseWorkflow, /tags:\s*\n\s*-\s*["']?v\*["']?/);
   assert.match(releaseWorkflow, /^permissions:\n  contents: read/m);
-  assert.match(releaseWorkflow, /persist-credentials: false/);
+  assert.equal(
+    (releaseWorkflow.match(/persist-credentials: false/g) || []).length,
+    2
+  );
   assert.match(
     releaseWorkflow,
     new RegExp(
