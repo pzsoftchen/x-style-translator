@@ -237,7 +237,7 @@ async function suggestRepliesFromSettings({ originalPost, draft }) {
         draft: draftText
       }),
       temperature: 0.7,
-      maxTokens: 1_200
+      maxTokens: 1_600
     },
     emptyMessage: "模型没有返回可用的回复建议，请重试或换一个模型。"
   });
