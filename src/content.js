@@ -173,7 +173,9 @@
 
       const style = document.createElement("span");
       style.className = "xst-reply-style";
-      style.textContent = option.style || "回复";
+      style.textContent = option.language
+        ? `${option.style || "回复"} · ${option.language}`
+        : option.style || "回复";
       head.appendChild(style);
       card.appendChild(head);
 

@@ -28,7 +28,7 @@
 - `options.html`、`options.js`、`options.css`：设置页，读写服务商、API Key、模型和可选写作偏好，执行连接测试并展示结果。
 - `src/lib/providers.js`：定义三个服务商预设（base URL、默认模型、Key 链接），构造 OpenAI 兼容的 `/chat/completions` 请求并解析响应。
 - `src/lib/prompt.js`：提供系统提示词、把用户文本包进 `<text>` 标签、把可选写作偏好追加到提示词、清洗模型输出中的代码围栏和常见前缀。
-- `src/lib/replies.js`：提供回复建议系统提示词、把可选写作偏好追加到回复提示词、构造原帖/草稿消息，解析最多 3 条带风格的候选回复并校验草稿保留项与字符数。
+- `src/lib/replies.js`：提供回复建议系统提示词、把可选写作偏好追加到回复提示词、构造原帖/草稿消息，解析最多 6 条带风格和语言的候选回复并校验草稿保留项与字符数。
 - `src/lib/validate.js`：检查译文是否保留 @ 用户名、# 标签、URL、数字和 emoji 数量，并检查 280 字符限制，返回警告列表和字符数。
 - `tests/`：使用 `node --test` 测试编辑框适配、面板定位、提示词、服务商、回复建议和校验模块。
 
@@ -36,8 +36,8 @@
 
 1. 用户在 X 发帖或回复输入框（新版 `[data-composer]` 内的多行 `<textarea>`，或旧版 `[data-testid^="tweetTextarea_"]` 内的 contenteditable）快速连按三次空格；`src/content.js` 在 900ms 窗口内识别触发。发帖上下文发送 `TRANSLATE`；回帖上下文通过 `findReplyContext` 读取原帖文本后发送 `SUGGEST_REPLIES`（草稿可为空）。
 2. `src/background.js` 从 `chrome.storage.local` 读取 `provider`、`apiKey`、`model` 以及可选写作偏好，经 `buildChatRequest` 生成请求，以 45 秒超时 `fetch` 所选服务商的 `/chat/completions`；译文使用 `SYSTEM_PROMPT` 加翻译偏好，回复建议使用 `REPLY_SYSTEM_PROMPT` 加回复偏好和 `buildReplyUserMessage`。
-3. `parseChatResponse` 清洗模型输出：译文经 `validateTranslation` 生成警告和字符数并返回 `{ text, warnings, charCount, provider, model }`；回复建议经 `buildReplyOptions` 返回最多 3 条带 `style` 的 `{ style, text, warnings, charCount }`；错误统一映射为 `{ ok: false, error }`。
-4. `src/content.js` 重新读取输入框，内容未变时在输入框附近显示结果并在滚动或窗口缩放时重新定位。译文显示单条预览；回复建议显示最多 3 条带风格标签的候选卡片，点击“使用”才替换输入框，点击“复制”复制该条，“换一批”重新请求候选；均不自动发送。用户点击“替换输入框”后，`textarea` 通过 `insertText` 或原生 value setter + `input`/`change` 事件替换，旧版 contenteditable 依次尝试 `insertText` 和 `paste` 事件，失败时退回复制译文。
+3. `parseChatResponse` 清洗模型输出：译文经 `validateTranslation` 生成警告和字符数并返回 `{ text, warnings, charCount, provider, model }`；回复建议经 `buildReplyOptions` 返回最多 6 条带 `style` 和 `language` 的 `{ style, language, text, warnings, charCount }`；错误统一映射为 `{ ok: false, error }`。
+4. `src/content.js` 重新读取输入框，内容未变时在输入框附近显示结果并在滚动或窗口缩放时重新定位。译文显示单条预览；回复建议显示最多 6 条带风格和语言标签的候选卡片，点击“使用”才替换输入框，点击“复制”复制该条，“换一批”重新请求候选；均不自动发送。用户点击“替换输入框”后，`textarea` 通过 `insertText` 或原生 value setter + `input`/`change` 事件替换，旧版 contenteditable 依次尝试 `insertText` 和 `paste` 事件，失败时退回复制译文。
 5. 设置页 `options.js` 将修改后的设置写入 `chrome.storage.local`；连接测试保存设置并向 background 发送示例文本的 `TRANSLATE` 消息。
 6. 扩展安装（`onInstalled` 的 `install`）或点击工具栏图标时，background 打开选项页；content script 的“打开设置”按钮发送 `OPEN_OPTIONS`。
 
@@ -67,7 +67,8 @@
 - 输入上限为 4000 字符，在 content script 和 background 两侧都检查；模型请求超时为 45 秒。
 - 系统提示词要求保留原文事实、@ 用户名、# 标签、URL、数字、emoji 和原始换行，并只输出最终英文文本；`validateTranslation` 对缺失项和超过 280 字符给出警告。
 - 回帖建议读取的原帖文本只在回帖上下文中从当前页面 DOM 获取，并仅与草稿一起发送给用户选择的服务商，不发送到开发者服务器。
-- 回帖建议最多返回 3 条候选，必须由用户点击“使用”才会替换输入框，不会自动发送；写作偏好只作为附加要求追加，不能覆盖固定输出格式规则。
+- 回帖建议最多返回 6 条候选（3 种风格 × 英文/中文），必须由用户点击“使用”才会替换输入框，不会自动发送；写作偏好只作为附加要求追加，不能覆盖固定输出格式规则。
+- 回帖建议以回复者视角直接回应原帖，不复制或改写原帖作为用户自己的发言，并为每种风格同时提供英文和中文版本；草稿为空或只是语言名称时忽略草稿。
 - 权限保持最小化：`storage`、X 站点和三家服务商域名（`manifest.json`、`PRIVACY.md`）。
 
 ## 验证

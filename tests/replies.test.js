@@ -31,12 +31,34 @@ test("buildReplySystemPrompt keeps defaults or appends user preferences", () => 
   assert.match(prompt, /<user_preferences>\n语气友好一点\n<\/user_preferences>/);
 });
 
-test("parseReplySuggestions parses a JSON array and keeps at most three", () => {
-  const raw = JSON.stringify(["Reply one", "Reply two", "Reply three", "Extra"]);
+test("reply prompt requires direct bilingual replies to the original post", () => {
+  assert.match(REPLY_SYSTEM_PROMPT, /directly respond/i);
+  assert.match(REPLY_SYSTEM_PROMPT, /do not (?:copy|rewrite|repeat|paraphrase)/i);
+  assert.match(REPLY_SYSTEM_PROMPT, /English/i);
+  assert.match(REPLY_SYSTEM_PROMPT, /Simplified Chinese/i);
+  assert.match(REPLY_SYSTEM_PROMPT, /6 reply options/i);
+  assert.doesNotMatch(REPLY_SYSTEM_PROMPT, /same language as the original post/i);
+  assert.match(REPLY_SYSTEM_PROMPT, /original author/i);
+  assert.match(REPLY_SYSTEM_PROMPT, /language name/i);
+});
+
+test("parseReplySuggestions parses a JSON array and keeps at most six", () => {
+  const raw = JSON.stringify([
+    { style: "natural", lang: "en", text: "Natural EN" },
+    { style: "natural", lang: "zh", text: "自然中文" },
+    { style: "concise", lang: "en", text: "Concise EN" },
+    { style: "concise", lang: "zh", text: "简洁中文" },
+    { style: "playful", lang: "en", text: "Playful EN" },
+    { style: "playful", lang: "zh", text: "互动中文" },
+    { style: "natural", lang: "en", text: "Extra" }
+  ]);
   assert.deepEqual(parseReplySuggestions(raw), [
-    { style: "自然", text: "Reply one" },
-    { style: "简洁", text: "Reply two" },
-    { style: "有互动感", text: "Reply three" }
+    { style: "自然", language: "英文", text: "Natural EN" },
+    { style: "自然", language: "中文", text: "自然中文" },
+    { style: "简洁", language: "英文", text: "Concise EN" },
+    { style: "简洁", language: "中文", text: "简洁中文" },
+    { style: "有互动感", language: "英文", text: "Playful EN" },
+    { style: "有互动感", language: "中文", text: "互动中文" }
   ]);
 });
 
@@ -44,24 +66,26 @@ test("parseReplySuggestions strips a code fence and maps style objects", () => {
   const raw =
     "```json\n" +
     JSON.stringify([
-      { style: "natural", text: "First" },
-      { style: "concise", text: "Second" },
-      { style: "playful", text: "Third" }
+      { style: "natural", lang: "en", text: "First" },
+      { style: "concise", lang: "zh", text: "第二" }
     ]) +
     "\n```";
   assert.deepEqual(parseReplySuggestions(raw), [
-    { style: "自然", text: "First" },
-    { style: "简洁", text: "Second" },
-    { style: "有互动感", text: "Third" }
+    { style: "自然", language: "英文", text: "First" },
+    { style: "简洁", language: "中文", text: "第二" }
   ]);
 });
 
 test("parseReplySuggestions falls back to a numbered list", () => {
-  const raw = "1. First reply\n2. Second reply\n3. Third reply";
+  const raw =
+    "1. First EN\n2. 第一条中文\n3. Second EN\n4. 第二条中文\n5. Third EN\n6. 第三条中文";
   assert.deepEqual(parseReplySuggestions(raw), [
-    { style: "自然", text: "First reply" },
-    { style: "简洁", text: "Second reply" },
-    { style: "有互动感", text: "Third reply" }
+    { style: "自然", language: "英文", text: "First EN" },
+    { style: "自然", language: "中文", text: "第一条中文" },
+    { style: "简洁", language: "英文", text: "Second EN" },
+    { style: "简洁", language: "中文", text: "第二条中文" },
+    { style: "有互动感", language: "英文", text: "Third EN" },
+    { style: "有互动感", language: "中文", text: "第三条中文" }
   ]);
 });
 
@@ -79,6 +103,7 @@ test("buildReplyOptions validates draft tokens and counts characters", () => {
   const options = buildReplyOptions(raw, "谢谢 @alice 的 100 个建议");
   assert.equal(options.length, 3);
   assert.equal(options[0].style, "自然");
+  assert.equal(options[0].language, "英文");
   assert.equal(options[0].charCount, Array.from(options[0].text).length);
   assert.deepEqual(options[0].warnings, []);
   assert.ok(
