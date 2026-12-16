@@ -33,6 +33,7 @@
 ## 版本号
 
 - `manifest.json` 和 `package.json` 的 `version` 保持一致，使用 `X.Y.Z` 格式；三段均为无前导零的非负整数，每段范围 0–65535。
+- 版本号变更通过 PR 合入 `main`；由于版本文件在 change 门禁中归为代码路径，PR 需同时包含相关测试或文档更新。
 - 使用 `npm run release:check` 验证版本一致性、隐私政策联系方式、manifest 引用文件和必需运行文件。
 - 数据实践、权限或隐私政策内容变化时，同步更新 `PRIVACY.md` 的 `Last updated`。
 

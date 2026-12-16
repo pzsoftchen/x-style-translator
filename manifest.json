@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "X Style Translator (BYOK)",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Rewrite drafts in X's post and reply composer as natural English, using your own AI API key.",
   "permissions": ["storage"],
   "host_permissions": [
