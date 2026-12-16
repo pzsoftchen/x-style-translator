@@ -1,8 +1,8 @@
 {
   "version": 1,
   "generated": {
-    "dabVersion": "0.2.2",
-    "sha256": "6c3ac371bb5082651fa69e86e15f70f677e784485cd3862faa8ffc5045874ba2"
+    "dabVersion": "0.2.3",
+    "sha256": "3e5cb791ad2373c82209e1d8131d9f19127eb9e2a585683a14112bc83618a51d"
   },
   "gates": {
     "source": {
@@ -39,6 +39,7 @@
           "dab.yaml",
           "scripts/dab-check.mjs",
           "scripts/dab-gates.json",
+          "scripts/release-check.mjs",
           "src/**",
           "manifest.json",
           "package.json",

@@ -1,0 +1,64 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Normalize DAB projection
+        run: npx --yes @saydone/dab@0.2.3 normalize
+
+      - name: Check generated files are current
+        run: git diff --exit-code
+
+      - name: Run DAB gates
+        run: node scripts/dab-check.mjs --strict
+
+      - name: Run release checks
+        run: npm run release:check
+
+      - name: Verify tag matches extension version
+        run: |
+          version=$(node -p "require('./manifest.json').version")
+          test "v${version}" = "${GITHUB_REF_NAME}"
+
+      - name: Package extension
+        run: |
+          version=$(node -p "require('./manifest.json').version")
+          zip -r "x-style-translator-v${version}.zip" manifest.json icons src options.html options.css options.js PRIVACY.md
+
+      - name: Upload extension package
+        uses: actions/upload-artifact@v7
+        with:
+          name: x-style-translator-extension
+          path: x-style-translator-v*.zip
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./manifest.json').version")
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" "x-style-translator-v${version}.zip" --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" "x-style-translator-v${version}.zip" \
+              --title "${GITHUB_REF_NAME}" \
+              --generate-notes
+          fi

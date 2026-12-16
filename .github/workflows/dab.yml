@@ -23,7 +23,7 @@ jobs:
           node-version: '24'
 
       - name: Normalize DAB projection
-        run: npx --yes @saydone/dab@0.2.2 normalize
+        run: npx --yes @saydone/dab@0.2.3 normalize
 
       - name: Check generated files are current
         run: git diff --exit-code

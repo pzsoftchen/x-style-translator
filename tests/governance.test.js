@@ -49,8 +49,26 @@ test("gate snapshot classifies project source as code", () => {
     "options.js",
     "options.html",
     "options.css",
-    "icons/**"
+    "icons/**",
+    "scripts/release-check.mjs"
   ]) {
     assert.ok(gateSnapshot.gates.change.paths.code.includes(pattern));
   }
+});
+
+test("release workflow validates tags and builds the extension package", () => {
+  const releaseWorkflow = readFileSync(
+    new URL("../.github/workflows/release.yml", import.meta.url),
+    "utf8"
+  );
+  assert.match(releaseWorkflow, /tags:\s*\n\s*-\s*["']?v\*["']?/);
+  assert.match(
+    releaseWorkflow,
+    new RegExp(
+      `@saydone/dab@${gateSnapshot.generated.dabVersion.replaceAll(".", "\\.")} normalize`
+    )
+  );
+  assert.match(releaseWorkflow, /node scripts\/dab-check\.mjs --strict/);
+  assert.match(releaseWorkflow, /npm run release:check/);
+  assert.match(releaseWorkflow, /gh release create/);
 });
