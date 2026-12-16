@@ -37,8 +37,9 @@ test("gate snapshot requires npm run check as the lint command", () => {
   });
 });
 
-test("gate snapshot classifies PRIVACY.md as documentation", () => {
+test("gate snapshot classifies PRIVACY.md and LICENSE as documentation", () => {
   assert.ok(gateSnapshot.gates.change.paths.docs.includes("PRIVACY.md"));
+  assert.ok(gateSnapshot.gates.change.paths.docs.includes("LICENSE"));
 });
 
 test("gate snapshot classifies project source as code", () => {
@@ -65,6 +66,19 @@ test("manifest and package versions stay aligned", () => {
   );
   assert.equal(manifest.version, pkg.version);
   assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
+});
+
+test("project declares and ships the MIT license", () => {
+  const pkg = JSON.parse(
+    readFileSync(new URL("../package.json", import.meta.url), "utf8")
+  );
+  const license = readFileSync(
+    new URL("../LICENSE", import.meta.url),
+    "utf8"
+  );
+  assert.equal(pkg.license, "MIT");
+  assert.match(license, /^MIT License/);
+  assert.match(license, /Permission is hereby granted/);
 });
 
 test("release workflow validates tags and builds the extension package", () => {

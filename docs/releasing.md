@@ -51,7 +51,7 @@ git push origin vX.Y.Z
 
 - 运行 DAB normalize、`node scripts/dab-check.mjs --strict` 和 `npm run release:check`。
 - 校验 tag 名称 `vX.Y.Z` 与 `manifest.json` 的 `version` 一致。
-- 通过 `node scripts/release-check.mjs --package` 按固定文件列表打包 `x-style-translator-vX.Y.Z.zip`（`manifest.json`、`icons/`、`src/`、`options.html`、`options.css`、`options.js`、`PRIVACY.md` 的必需文件）。
+- 通过 `node scripts/release-check.mjs --package` 按固定文件列表打包 `x-style-translator-vX.Y.Z.zip`（`manifest.json`、`icons/`、`src/`、`options.html`、`options.css`、`options.js`、`PRIVACY.md`、`LICENSE` 的必需文件）。
 - 上传 GitHub Actions artifact，并由独立 publish job 用 `gh release create` 创建 GitHub Release；publish job 只执行不持久化凭据的 checkout 以提供仓库上下文，不运行仓库脚本。
 
 等待 workflow 成功后，检查 GitHub Release 中的 zip 附件。

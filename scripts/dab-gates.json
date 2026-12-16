@@ -2,7 +2,7 @@
   "version": 1,
   "generated": {
     "dabVersion": "0.2.3",
-    "sha256": "3e5cb791ad2373c82209e1d8131d9f19127eb9e2a585683a14112bc83618a51d"
+    "sha256": "c72f5d1eefb9876c154738e7f26d4fae18c8223f80d74fa944e87ce40915d518"
   },
   "gates": {
     "source": {
@@ -62,7 +62,8 @@
           "**/CHANGELOG*",
           "**/AGENTS.md",
           "**/CONTRIBUTING*",
-          "PRIVACY.md"
+          "PRIVACY.md",
+          "LICENSE"
         ],
         "notes": [
           ".agents/notes/**",
