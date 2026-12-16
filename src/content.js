@@ -3,10 +3,13 @@
 
   const { findComposer, readEditor, normalizeForCompare, replaceEditorText } =
     globalThis.XSTComposer;
+  const { computePanelPosition } = globalThis.XSTPanelPosition;
 
   const ROOT_ID = "xst-root";
   const TRIGGER_WINDOW_MS = 900;
   const MAX_INPUT_CHARS = 4_000;
+  const PANEL_MARGIN = 12;
+  const PANEL_GAP = 8;
 
   let ui = null;
   let spaceTimestamps = [];
@@ -14,6 +17,8 @@
   let pending = null;
   let nextRequestId = 0;
   let toastTimer = null;
+  let panelAnchor = null;
+  let positionFrame = 0;
 
   function createUi() {
     const root = document.createElement("div");
@@ -77,6 +82,58 @@
     return ui;
   }
 
+  function getAnchorElement(anchor) {
+    if (!anchor || !anchor.isConnected) return null;
+    if (typeof anchor.closest === "function") {
+      return (
+        anchor.closest('[data-composer], [data-testid^="tweetTextarea_"]') ||
+        anchor
+      );
+    }
+    return anchor;
+  }
+
+  function positionPanel() {
+    if (!ui) return;
+    const panel = ui.els.panel;
+    if (panel.hidden) return;
+
+    const anchor = getAnchorElement(panelAnchor);
+    const rect = anchor ? anchor.getBoundingClientRect() : null;
+    const position = rect
+      ? computePanelPosition({
+          editorRect: rect,
+          panelWidth: panel.offsetWidth,
+          panelHeight: panel.offsetHeight,
+          viewportWidth: window.innerWidth,
+          viewportHeight: window.innerHeight,
+          margin: PANEL_MARGIN,
+          gap: PANEL_GAP
+        })
+      : null;
+
+    if (!position) {
+      panel.style.left = "";
+      panel.style.top = "";
+      panel.style.right = "";
+      panel.style.bottom = "";
+      return;
+    }
+
+    panel.style.left = `${position.left}px`;
+    panel.style.top = `${position.top}px`;
+    panel.style.right = "auto";
+    panel.style.bottom = "auto";
+  }
+
+  function schedulePanelPosition() {
+    if (!ui || ui.els.panel.hidden || positionFrame) return;
+    positionFrame = requestAnimationFrame(() => {
+      positionFrame = 0;
+      positionPanel();
+    });
+  }
+
   function resetPanelBody(els) {
     els.loading.hidden = true;
     els.content.hidden = true;
@@ -85,12 +142,14 @@
     els.errorActions.hidden = true;
   }
 
-  function showLoadingState() {
+  function showLoadingState(editor) {
+    if (editor) panelAnchor = editor;
     const { els } = getUi();
     resetPanelBody(els);
     els.title.textContent = "X 风格英文";
     els.panel.hidden = false;
     els.loading.hidden = false;
+    positionPanel();
   }
 
   function showResultState({ original, translated, warnings, charCount }) {
@@ -110,6 +169,7 @@
     els.warnings.hidden = !warnings.length;
     els.warnings.textContent = warnings.map((warning) => `• ${warning}`).join("\n");
     els.count.textContent = `${charCount} 字符`;
+    positionPanel();
   }
 
   function showErrorState(message, { offerOptions = false } = {}) {
@@ -122,6 +182,7 @@
     els.message.textContent = message;
     els.errorActions.hidden = false;
     els.optionsButton.hidden = !offerOptions;
+    positionPanel();
   }
 
   function closePanel() {
@@ -129,6 +190,7 @@
       ui.els.panel.hidden = true;
     }
     pending = null;
+    panelAnchor = null;
   }
 
   function showToast(message, kind = "info") {
@@ -193,7 +255,7 @@
       warnings: []
     };
 
-    showLoadingState();
+    showLoadingState(editor);
 
     let response;
     try {
@@ -385,4 +447,6 @@
   window.addEventListener("blur", () => {
     spaceTimestamps = [];
   });
+  window.addEventListener("scroll", schedulePanelPosition, true);
+  window.addEventListener("resize", schedulePanelPosition);
 })();

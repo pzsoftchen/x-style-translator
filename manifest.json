@@ -18,7 +18,7 @@
   "content_scripts": [
     {
       "matches": ["https://x.com/*", "https://twitter.com/*"],
-      "js": ["src/lib/composer.js", "src/content.js"],
+      "js": ["src/lib/composer.js", "src/lib/panel-position.js", "src/content.js"],
       "css": ["src/content.css"],
       "run_at": "document_idle"
     }
