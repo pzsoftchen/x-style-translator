@@ -37,7 +37,7 @@
 1. 用户在 X 发帖或回复输入框（新版 `[data-composer]` 内的多行 `<textarea>`，或旧版 `[data-testid^="tweetTextarea_"]` 内的 contenteditable）快速连按三次空格；`src/content.js` 在 900ms 窗口内识别触发。发帖上下文发送 `TRANSLATE`；回帖上下文通过 `findReplyContext` 读取原帖文本后发送 `SUGGEST_REPLIES`（草稿可为空）。
 2. `src/background.js` 从 `chrome.storage.local` 读取 `provider`、`apiKey`、`model` 以及可选写作偏好，经 `buildChatRequest` 生成请求，以 45 秒超时 `fetch` 所选服务商的 `/chat/completions`；译文使用 `SYSTEM_PROMPT` 加翻译偏好，回复建议使用 `REPLY_SYSTEM_PROMPT` 加回复偏好和 `buildReplyUserMessage`。
 3. `parseChatResponse` 清洗模型输出：译文经 `validateTranslation` 生成警告和字符数并返回 `{ text, warnings, charCount, provider, model }`；回复建议经 `buildReplyOptions` 返回最多 6 条带 `style` 和 `language` 的 `{ style, language, text, warnings, charCount }`；错误统一映射为 `{ ok: false, error }`。
-4. `src/content.js` 重新读取输入框，内容未变时在输入框附近显示结果并在滚动或窗口缩放时重新定位。译文显示单条预览；回复建议显示最多 6 条带风格和语言标签的候选卡片，点击“使用”才替换输入框，点击“复制”复制该条，“换一批”重新请求候选；均不自动发送。用户点击“替换输入框”后，`textarea` 通过 `insertText` 或原生 value setter + `input`/`change` 事件替换，旧版 contenteditable 依次尝试 `insertText` 和 `paste` 事件，失败时退回复制译文。
+4. `src/content.js` 重新读取输入框，内容未变时在输入框附近显示结果并在滚动或窗口缩放时重新定位。译文显示单条预览，“换一批”会把上一版译文作为 `previousTranslation` 发送以请求不同表达；回复建议显示最多 6 条带风格和语言标签的候选卡片，点击“使用”才替换输入框，点击“复制”复制该条，“换一批”重新请求候选；均不自动发送。用户点击“替换输入框”后，`textarea` 通过 `insertText` 或原生 value setter + `input`/`change` 事件替换，旧版 contenteditable 依次尝试 `insertText` 和 `paste` 事件，失败时退回复制译文。
 5. 设置页 `options.js` 将修改后的设置写入 `chrome.storage.local`；连接测试保存设置并向 background 发送示例文本的 `TRANSLATE` 消息。
 6. 扩展安装（`onInstalled` 的 `install`）或点击工具栏图标时，background 打开选项页；content script 的“打开设置”按钮发送 `OPEN_OPTIONS`。
 
@@ -52,7 +52,7 @@
 ## 扩展点
 
 - 服务商预设和默认模型集中在 `PROVIDERS`（`src/lib/providers.js`），`options.js` 与 `background.js` 都通过 `getProvider` 读取。
-- 提示词与输出清洗集中在 `SYSTEM_PROMPT`、`buildUserMessage`、`withUserPreferences`、`buildTranslationSystemPrompt`、`normalizeModelOutput`（`src/lib/prompt.js`）。
+- 提示词与输出清洗集中在 `SYSTEM_PROMPT`、`buildUserMessage`（含基于上一版译文的换一批提示）、`withUserPreferences`、`buildTranslationSystemPrompt`、`normalizeModelOutput`（`src/lib/prompt.js`）。
 - 回复建议提示词、偏好追加、用户消息与结果解析集中在 `REPLY_SYSTEM_PROMPT`、`buildReplySystemPrompt`、`buildReplyUserMessage`、`parseReplySuggestions`、`buildReplyOptions`（`src/lib/replies.js`）。
 - 译文保留项和长度规则集中在 `validateTranslation` 与 `X_CHAR_LIMIT`（`src/lib/validate.js`）。
 - X 输入框选择器、原帖读取与读写替换逻辑集中在 `src/lib/composer.js`，预览面板定位算法集中在 `src/lib/panel-position.js`；页面触发和交互入口在 `src/content.js` 的 `onKeyDown`、`translateEditor`、`onUiClick`；消息类型 `TRANSLATE`、`SUGGEST_REPLIES` 与 `OPEN_OPTIONS` 定义在 `src/background.js`。

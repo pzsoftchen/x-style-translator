@@ -52,6 +52,7 @@
         <footer class="xst-foot" data-el="resultActions" hidden>
           <span class="xst-count" data-el="count"></span>
           <div class="xst-actions">
+            <button class="xst-btn xst-btn-ghost" type="button" data-action="regenerate-translation">换一批</button>
             <button class="xst-btn xst-btn-ghost" type="button" data-action="copy">复制</button>
             <button class="xst-btn xst-btn-primary" type="button" data-action="replace">替换输入框</button>
           </div>
@@ -316,7 +317,11 @@
     }
   }
 
-  async function translateEditor(editor, replyContext = null) {
+  async function translateEditor(
+    editor,
+    replyContext = null,
+    { previousTranslation = "" } = {}
+  ) {
     if (pending) {
       showToast("正在翻译或预览中，请先处理当前卡片。");
       return;
@@ -352,7 +357,11 @@
             originalPost: replyContext.text,
             draft: original
           }
-        : { type: "TRANSLATE", text: original };
+        : {
+            type: "TRANSLATE",
+            text: original,
+            previousTranslation
+          };
       response = await chrome.runtime.sendMessage(message);
     } catch {
       if (!pending || pending.id !== id) return;
@@ -459,6 +468,18 @@
       } catch {
         showToast("无法打开设置页，请点击浏览器工具栏中的扩展图标。", "error");
       }
+      return;
+    }
+
+    if (action === "regenerate-translation") {
+      if (!pending?.editor || !pending?.translated) return;
+      const { editor, translated } = pending;
+      if (!readEditor(editor).trim()) {
+        showToast("输入框里还没有可翻译的文字。", "error");
+        return;
+      }
+      pending = null;
+      translateEditor(editor, null, { previousTranslation: translated });
       return;
     }
 

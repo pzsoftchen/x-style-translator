@@ -4,7 +4,10 @@ import {
   parseChatResponse
 } from "./lib/providers.js";
 import { validateTranslation } from "./lib/validate.js";
-import { buildTranslationSystemPrompt } from "./lib/prompt.js";
+import {
+  buildTranslationSystemPrompt,
+  buildUserMessage
+} from "./lib/prompt.js";
 import {
   buildReplyOptions,
   buildReplySystemPrompt,
@@ -165,7 +168,7 @@ async function requestChat({
   return { parsed, provider, model: request.model };
 }
 
-async function translateFromSettings(rawText) {
+async function translateFromSettings(rawText, previousTranslation = "") {
   const input = typeof rawText === "string" ? rawText.trim() : "";
   if (!input) {
     throw new TranslateError("empty_input", "输入框里还没有可翻译的文字。");
@@ -185,7 +188,8 @@ async function translateFromSettings(rawText) {
     model,
     requestOptions: {
       text: input,
-      systemPrompt: buildTranslationSystemPrompt(translationPreference)
+      systemPrompt: buildTranslationSystemPrompt(translationPreference),
+      userMessage: buildUserMessage(input, previousTranslation)
     },
     emptyMessage: "模型没有返回译文，请重试或换一个模型。"
   });
@@ -277,7 +281,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (!message || typeof message !== "object") return undefined;
 
   if (message.type === "TRANSLATE") {
-    translateFromSettings(message.text).then(
+    translateFromSettings(message.text, message.previousTranslation).then(
       (result) => sendResponse({ ok: true, ...result }),
       (error) => sendResponse(toErrorResponse(error))
     );
