@@ -21,6 +21,7 @@ gates:
     paths:
       code:
         - .agents/**
+        - .agents/**/.*
         - .github/**
         - .gitignore
         - dab.yaml
@@ -33,6 +34,9 @@ gates:
         - options.html
         - options.css
         - icons/**
+      notes:
+        - .agents/notes/**
+        - .agents/notes/**/.*
       docs:
         - "**/docs/**"
         - "**/README*"

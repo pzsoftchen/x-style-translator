@@ -1,8 +1,8 @@
 {
   "version": 1,
   "generated": {
-    "dabVersion": "0.2.1",
-    "sha256": "f2f5e3f1d2805f9eb4bcb2e287418b853278618baac10da4c16b551355674bf6"
+    "dabVersion": "0.2.2",
+    "sha256": "6c3ac371bb5082651fa69e86e15f70f677e784485cd3862faa8ffc5045874ba2"
   },
   "gates": {
     "source": {
@@ -33,6 +33,7 @@
       "paths": {
         "code": [
           ".agents/**",
+          ".agents/**/.*",
           ".github/**",
           ".gitignore",
           "dab.yaml",
@@ -63,7 +64,8 @@
           "PRIVACY.md"
         ],
         "notes": [
-          ".agents/notes/**"
+          ".agents/notes/**",
+          ".agents/notes/**/.*"
         ]
       },
       "ignore": [

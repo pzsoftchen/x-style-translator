@@ -18,6 +18,7 @@
 - `AGENTS.md` and `.agents/` are the only authored agent configuration.
 - `.claude/` is generated. Do not edit it by hand; run `dab normalize`.
 - Run `dab detect` before handing off configuration changes.
+- Record durable decisions under `.agents/notes/{lifecycle}/{class}/`; use the `dab-decision-notes` skill.
 
 ## Working agreement
 

@@ -7,14 +7,14 @@
 - [AGENTS.md](../AGENTS.md) — 仓库级 agent 规则和入口。
 - `docs/AGENTS.md` — 本指南：文档层级、放置规则和写作规则。
 - [architecture](architecture.md) — 架构事实和边界。
-- `.agents/notes/` — 决策记录和可长期保留的结论，每个决策一条。
+- [.agents/notes/README.md](../.agents/notes/README.md) — 决策记录和可长期保留的结论，位于 `.agents/notes/{lifecycle}/{class}/`。
 - Cookbook 与 postmortem — 项目需要时放到 `docs/` 下，并从这里链接。
 
 ## 放置规则
 
 - 每个事实只有一个 home；细节由 owner 文档维护，其他文档只链接。
 - 架构事实放在架构文档中，不写进本指南或根 `AGENTS.md`。
-- 决策放在 `.agents/notes/`，包含背景、备选方案、后果和验证方式。
+- 决策放在 `.agents/notes/{lifecycle}/{class}/`，包含背景、备选方案、后果和验证方式；遵循 [notes 指南](../.agents/notes/README.md)。
 - 操作流程放在 cookbook；事故复盘放在 postmortem。
 - 根 `AGENTS.md` 只放 agent 规则，不放项目文档细节。
 - README.md 存放面向用户的安装、配置、使用和已知限制；docs/ 不重复这些步骤。
@@ -51,4 +51,5 @@
 - 使用 `dab-doc-writing` skill 进行写作、重构和审阅。
 - 使用 `dab-architecture-writing` skill 用证据填写架构骨架。
 - 使用 `dab-agents-writing` skill 初始化根 `AGENTS.md` 的项目事实和真实命令。
+- 使用 `dab-decision-notes` skill 编写 lifecycle/class Agent Notes。
 - 交付评审前补齐所有项目特定的 TODO。
