@@ -32,8 +32,8 @@
 
 ## 版本号
 
-- `manifest.json` 和 `package.json` 的 `version` 保持一致，使用 `X.Y.Z` 格式；Chrome manifest 允许四段时可使用 `X.Y.Z.B`。
-- 使用 `npm run release:check` 验证版本一致性、隐私政策联系方式和必需运行文件。
+- `manifest.json` 和 `package.json` 的 `version` 保持一致，使用 `X.Y.Z` 格式；三段均为无前导零的非负整数，每段范围 0–65535。
+- 使用 `npm run release:check` 验证版本一致性、隐私政策联系方式、manifest 引用文件和必需运行文件。
 - 数据实践、权限或隐私政策内容变化时，同步更新 `PRIVACY.md` 的 `Last updated`。
 
 ## 打 tag 与 GitHub Release
@@ -50,8 +50,8 @@ git push origin vX.Y.Z
 
 - 运行 DAB normalize、`node scripts/dab-check.mjs --strict` 和 `npm run release:check`。
 - 校验 tag 名称 `vX.Y.Z` 与 `manifest.json` 的 `version` 一致。
-- 打包 `x-style-translator-vX.Y.Z.zip`，包含 `manifest.json`、`icons/`、`src/`、`options.html`、`options.css`、`options.js`、`PRIVACY.md`。
-- 上传 GitHub Actions artifact，并用 `gh release create` 创建 GitHub Release。
+- 通过 `node scripts/release-check.mjs --package` 按固定文件列表打包 `x-style-translator-vX.Y.Z.zip`（`manifest.json`、`icons/`、`src/`、`options.html`、`options.css`、`options.js`、`PRIVACY.md` 的必需文件）。
+- 上传 GitHub Actions artifact，并由独立 publish job 用 `gh release create` 创建 GitHub Release。
 
 等待 workflow 成功后，检查 GitHub Release 中的 zip 附件。
 
@@ -60,8 +60,7 @@ git push origin vX.Y.Z
 - 从 GitHub Release 下载 zip，或本地使用相同文件列表打包：
 
   ```bash
-  version=$(node -p "require('./manifest.json').version")
-  zip -r "x-style-translator-v${version}.zip" manifest.json icons src options.html options.css options.js PRIVACY.md
+  node scripts/release-check.mjs --package
   ```
 
 - 打开 Chrome Web Store Developer Dashboard，上传新版本 zip，填写商店资料、权限说明和隐私政策链接，提交审核。

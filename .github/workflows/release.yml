@@ -6,16 +6,19 @@ on:
       - 'v*'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
+  build:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
@@ -26,7 +29,11 @@ jobs:
         run: npx --yes @saydone/dab@0.2.3 normalize
 
       - name: Check generated files are current
-        run: git diff --exit-code
+        run: |
+          if [ -n "$(git status --porcelain --untracked-files=all)" ]; then
+            git status --porcelain --untracked-files=all
+            exit 1
+          fi
 
       - name: Run DAB gates
         run: node scripts/dab-check.mjs --strict
@@ -34,15 +41,15 @@ jobs:
       - name: Run release checks
         run: npm run release:check
 
+      - name: Read version
+        id: version
+        run: echo "version=$(node -p "require('./manifest.json').version")" >> "$GITHUB_OUTPUT"
+
       - name: Verify tag matches extension version
-        run: |
-          version=$(node -p "require('./manifest.json').version")
-          test "v${version}" = "${GITHUB_REF_NAME}"
+        run: test "v${{ steps.version.outputs.version }}" = "${GITHUB_REF_NAME}"
 
       - name: Package extension
-        run: |
-          version=$(node -p "require('./manifest.json').version")
-          zip -r "x-style-translator-v${version}.zip" manifest.json icons src options.html options.css options.js PRIVACY.md
+        run: node scripts/release-check.mjs --package
 
       - name: Upload extension package
         uses: actions/upload-artifact@v7
@@ -50,15 +57,27 @@ jobs:
           name: x-style-translator-extension
           path: x-style-translator-v*.zip
 
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download extension package
+        uses: actions/download-artifact@v8
+        with:
+          name: x-style-translator-extension
+
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
         run: |
-          version=$(node -p "require('./manifest.json').version")
+          zip="x-style-translator-v${VERSION}.zip"
           if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
-            gh release upload "${GITHUB_REF_NAME}" "x-style-translator-v${version}.zip" --clobber
+            gh release upload "${GITHUB_REF_NAME}" "$zip" --clobber
           else
-            gh release create "${GITHUB_REF_NAME}" "x-style-translator-v${version}.zip" \
+            gh release create "${GITHUB_REF_NAME}" "$zip" \
               --title "${GITHUB_REF_NAME}" \
               --generate-notes
           fi

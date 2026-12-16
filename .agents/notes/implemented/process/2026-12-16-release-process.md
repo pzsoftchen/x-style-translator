@@ -9,8 +9,8 @@ Status: implemented
 ## 决策
 
 - 新增 `docs/releasing.md`，记录发布前检查、版本号规则、tag/GitHub Release、Chrome Web Store 手动上传、发布后检查和 hotfix 规则。
-- 新增 `scripts/release-check.mjs` 和 `npm run release:check`，校验 `manifest.json` 与 `package.json` 版本一致、隐私政策联系方式和必需运行文件。
-- 新增 `.github/workflows/release.yml`，在推送 `v*` tag 时运行 DAB normalize、strict gates、`npm run release:check`，校验 tag 与版本一致，打包运行时文件 zip，上传 artifact 并创建 GitHub Release。
+- 新增 `scripts/release-check.mjs` 和 `npm run release:check`，校验 `manifest.json` 与 `package.json` 版本一致、manifest 引用文件、隐私政策联系方式和必需运行文件；`node scripts/release-check.mjs --package` 按显式文件列表打包并验证 zip 内容。
+- 新增 `.github/workflows/release.yml`，在推送 `v*` tag 时运行 DAB normalize、strict gates、`npm run release:check`，校验 tag 与版本一致，打包运行时文件 zip，上传 artifact 并创建 GitHub Release；构建 job 只读仓库，checkout 不持久化凭据，发布 job 单独授予 `contents: write`。
 - Chrome Web Store 上传保持手动，不在 CI 中存放 Google OAuth 或发布凭据。
 - `docs/AGENTS.md` 和 `README.md` 链接发布流程文档。
 
@@ -25,7 +25,7 @@ Status: implemented
 - 推送 `v*` tag 会自动运行发布检查并生成 GitHub Release 资产。
 - 发布版本必须保持 `manifest.json` 与 `package.json` 版本一致，且 tag 必须为 `vX.Y.Z`。
 - Chrome Web Store 发布仍需要人工在 Developer Dashboard 上传 zip 并提交审核。
-- 新增运行文件时需要同步更新 `scripts/release-check.mjs` 的必需文件列表和 `docs/releasing.md`。
+- 新增运行文件时只需要同步更新 `scripts/release-check.mjs` 的必需文件列表；打包脚本和 `docs/releasing.md` 使用同一列表。
 
 ## 验证
 

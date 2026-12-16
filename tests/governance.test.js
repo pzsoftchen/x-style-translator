@@ -62,6 +62,8 @@ test("release workflow validates tags and builds the extension package", () => {
     "utf8"
   );
   assert.match(releaseWorkflow, /tags:\s*\n\s*-\s*["']?v\*["']?/);
+  assert.match(releaseWorkflow, /^permissions:\n  contents: read/m);
+  assert.match(releaseWorkflow, /persist-credentials: false/);
   assert.match(
     releaseWorkflow,
     new RegExp(
@@ -70,5 +72,13 @@ test("release workflow validates tags and builds the extension package", () => {
   );
   assert.match(releaseWorkflow, /node scripts\/dab-check\.mjs --strict/);
   assert.match(releaseWorkflow, /npm run release:check/);
+  assert.match(
+    releaseWorkflow,
+    /node scripts\/release-check\.mjs --package/
+  );
+  assert.match(releaseWorkflow, /test "v\$\{\{ steps\.version\.outputs\.version \}\}" = "\$\{GITHUB_REF_NAME\}"/);
+  assert.match(releaseWorkflow, /actions\/upload-artifact@v7/);
+  assert.match(releaseWorkflow, /actions\/download-artifact@v8/);
+  assert.match(releaseWorkflow, /permissions:\n      contents: write/);
   assert.match(releaseWorkflow, /gh release create/);
 });

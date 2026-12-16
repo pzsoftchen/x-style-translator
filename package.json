@@ -10,6 +10,6 @@
     "release:check": "node scripts/release-check.mjs"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=24.9"
   }
 }
