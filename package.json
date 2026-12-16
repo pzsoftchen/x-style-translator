@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "check": "node --check src/background.js && node --check src/content.js && node --check options.js && node --check src/lib/composer.js && node --check src/lib/panel-position.js && node --check src/lib/prompt.js && node --check src/lib/providers.js && node --check src/lib/validate.js"
+    "check": "node --check src/background.js && node --check src/content.js && node --check options.js && node --check src/lib/composer.js && node --check src/lib/panel-position.js && node --check src/lib/prompt.js && node --check src/lib/providers.js && node --check src/lib/replies.js && node --check src/lib/validate.js"
   },
   "engines": {
     "node": ">=20"

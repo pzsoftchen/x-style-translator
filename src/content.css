@@ -201,6 +201,45 @@
   white-space: pre-wrap;
 }
 
+#xst-root .xst-replies {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#xst-root .xst-reply-option {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--xst-border);
+  border-radius: 10px;
+  background: var(--xst-subtle-bg);
+}
+
+#xst-root .xst-reply-text {
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+#xst-root .xst-reply-option .xst-warnings {
+  margin-top: 0;
+}
+
+#xst-root .xst-reply-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+#xst-root .xst-reply-meta .xst-count {
+  margin-right: auto;
+}
+
 #xst-root .xst-foot {
   display: flex;
   align-items: center;

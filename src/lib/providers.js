@@ -34,7 +34,16 @@ export function getProvider(id) {
     : null;
 }
 
-export function buildChatRequest({ providerId, apiKey, model, text }) {
+export function buildChatRequest({
+  providerId,
+  apiKey,
+  model,
+  text,
+  systemPrompt = SYSTEM_PROMPT,
+  userMessage = buildUserMessage(text),
+  temperature = 0.3,
+  maxTokens = 800
+}) {
   const provider = getProvider(providerId);
   if (!provider) throw new Error("Unknown provider");
 
@@ -51,11 +60,11 @@ export function buildChatRequest({ providerId, apiKey, model, text }) {
   const body = {
     model: selectedModel,
     messages: [
-      { role: "system", content: SYSTEM_PROMPT },
-      { role: "user", content: buildUserMessage(text) }
+      { role: "system", content: systemPrompt },
+      { role: "user", content: userMessage }
     ],
-    temperature: 0.3,
-    max_tokens: 800,
+    temperature,
+    max_tokens: maxTokens,
     stream: false
   };
 

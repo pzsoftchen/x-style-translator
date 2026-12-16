@@ -100,3 +100,20 @@ test("parseChatResponse tolerates malformed data", () => {
   assert.equal(parsed.text, "");
   assert.equal(parsed.finishReason, null);
 });
+
+test("buildChatRequest accepts custom prompts and generation options", () => {
+  const request = buildChatRequest({
+    providerId: "openai",
+    apiKey: "test-key",
+    model: "gpt-4o-mini",
+    systemPrompt: "custom system",
+    userMessage: "custom user",
+    temperature: 0.7,
+    maxTokens: 1200
+  });
+  const body = JSON.parse(request.body);
+  assert.equal(body.messages[0].content, "custom system");
+  assert.equal(body.messages[1].content, "custom user");
+  assert.equal(body.temperature, 0.7);
+  assert.equal(body.max_tokens, 1200);
+});
