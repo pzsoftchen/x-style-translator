@@ -138,3 +138,49 @@ test("replaceEditorText updates a textarea through the native value setter", asy
   assert.equal(textarea.value, "Hello from X");
   assert.ok(textarea.events.includes("input"));
 });
+
+test("findReplyContext reads the original post from the reply article", () => {
+  const tweetText = {
+    innerText: "Original post text",
+    closest: () => null
+  };
+  const scope = {
+    querySelectorAll: () => [tweetText]
+  };
+  const editor = {
+    closest: (selector) => (selector === "article" ? scope : null)
+  };
+  assert.deepEqual(
+    { ...loadComposer().findReplyContext(editor) },
+    { text: "Original post text" }
+  );
+});
+
+test("findReplyContext falls back to a dialog and skips composer content", () => {
+  const draftNode = { innerText: "draft" };
+  const tweetText = {
+    innerText: "Post in modal",
+    closest: (selector) => (selector === "[data-composer]" ? {} : null)
+  };
+  const field = {
+    contains: (node) => node === draftNode
+  };
+  const scope = {
+    querySelectorAll: () => [draftNode, tweetText]
+  };
+  const editor = {
+    parentElement: field,
+    contains: () => false,
+    closest: (selector) =>
+      selector === "article" ? null : selector === '[role="dialog"]' ? scope : null
+  };
+  assert.deepEqual(
+    { ...loadComposer().findReplyContext(editor) },
+    { text: "Post in modal" }
+  );
+});
+
+test("findReplyContext returns null outside a reply context", () => {
+  const editor = { closest: () => null };
+  assert.equal(loadComposer().findReplyContext(editor), null);
+});

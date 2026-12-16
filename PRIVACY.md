@@ -1,6 +1,6 @@
 # Privacy Policy — X Style Translator (BYOK)
 
-Last updated: 2026-12-15
+Last updated: 2026-12-16
 
 This privacy policy describes how the **X Style Translator (BYOK)** Chrome extension handles data for the Chrome Web Store listing.
 
@@ -10,13 +10,15 @@ This privacy policy describes how the **X Style Translator (BYOK)** Chrome exten
 
 Users may enter an API key for OpenAI, DeepSeek, or OpenRouter. The key is stored locally in `chrome.storage.local` on the user's browser. It is sent only to the selected model provider as part of the translation request. The developer does not receive or store the key.
 
-### Text the user chooses to translate
+### Text the user chooses to translate or reply to
 
 When the user triggers translation (by pressing the space bar three times in an X compose box), the extension sends the draft text directly from the browser to the model provider selected by the user. The developer does not receive, log, or store the text.
 
+When the user triggers reply suggestions in a reply composer, the extension also reads the original post text from the current page and sends it, together with any draft text, directly to the selected provider to generate reply options. The developer does not receive, log, or store the original post text.
+
 ### Local settings
 
-The extension stores the selected provider, model name, and API key locally. It does not use analytics, advertising, or tracking.
+The extension stores the selected provider, model name, API key, and optional writing preferences locally. It does not use analytics, advertising, or tracking.
 
 ## Permissions
 
@@ -26,7 +28,7 @@ The extension stores the selected provider, model name, and API key locally. It 
 
 ## Third-party providers
 
-The extension sends translation requests to the provider chosen by the user. Those providers process the text under their own privacy policies and terms. The extension does not control their data practices.
+The extension sends translation and reply suggestion requests to the provider chosen by the user. Those providers process the text under their own privacy policies and terms. The extension does not control their data practices.
 
 ## Data retention
 

@@ -41,6 +41,15 @@ test("emoji count changes produce a warning", () => {
   );
 });
 
+test("emoji count check can be disabled for generated replies", () => {
+  const result = validateTranslation("赞同", "Sounds good 😄", {
+    checkEmojiCount: false
+  });
+  assert.ok(
+    !result.warnings.some((warning) => warning.includes("表情符号数量"))
+  );
+});
+
 test("translations over the standard X limit produce a warning", () => {
   const translated = "a".repeat(X_CHAR_LIMIT + 1);
   const result = validateTranslation("长文本", translated);

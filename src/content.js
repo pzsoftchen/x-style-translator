@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const { findComposer, readEditor, normalizeForCompare, replaceEditorText } =
+  const { findComposer, findReplyContext, readEditor, normalizeForCompare, replaceEditorText } =
     globalThis.XSTComposer;
   const { computePanelPosition } = globalThis.XSTPanelPosition;
 
@@ -36,7 +36,7 @@
         <div class="xst-body">
           <div class="xst-loading" data-el="loading" hidden>
             <span class="xst-spinner" aria-hidden="true"></span>
-            <span>正在翻译…</span>
+            <span data-el="loadingText">正在翻译…</span>
           </div>
           <div data-el="content" hidden>
             <div class="xst-translation" data-el="translation"></div>
@@ -47,12 +47,18 @@
             <div class="xst-warnings" data-el="warnings" hidden></div>
           </div>
           <div class="xst-message" data-el="message" hidden></div>
+          <div class="xst-replies" data-el="replyOptions" hidden></div>
         </div>
         <footer class="xst-foot" data-el="resultActions" hidden>
           <span class="xst-count" data-el="count"></span>
           <div class="xst-actions">
             <button class="xst-btn xst-btn-ghost" type="button" data-action="copy">复制</button>
             <button class="xst-btn xst-btn-primary" type="button" data-action="replace">替换输入框</button>
+          </div>
+        </footer>
+        <footer class="xst-foot" data-el="replyActions" hidden>
+          <div class="xst-actions">
+            <button class="xst-btn xst-btn-ghost" type="button" data-action="regenerate-replies">换一批</button>
           </div>
         </footer>
         <footer class="xst-foot" data-el="errorActions" hidden>
@@ -138,17 +144,88 @@
     els.loading.hidden = true;
     els.content.hidden = true;
     els.message.hidden = true;
+    els.replyOptions.hidden = true;
+    els.replyOptions.textContent = "";
     els.resultActions.hidden = true;
+    els.replyActions.hidden = true;
     els.errorActions.hidden = true;
   }
 
-  function showLoadingState(editor) {
+  function showLoadingState(editor, replyMode = false) {
     if (editor) panelAnchor = editor;
     const { els } = getUi();
     resetPanelBody(els);
-    els.title.textContent = "X 风格英文";
+    els.title.textContent = replyMode ? "回复建议" : "X 风格英文";
     els.panel.hidden = false;
     els.loading.hidden = false;
+    els.loadingText.textContent = replyMode ? "正在生成回复…" : "正在翻译…";
+    positionPanel();
+  }
+
+  function renderReplyOptions(container, options) {
+    container.textContent = "";
+    options.forEach((option, index) => {
+      const card = document.createElement("div");
+      card.className = "xst-reply-option";
+
+      const head = document.createElement("div");
+      head.className = "xst-reply-head";
+
+      const style = document.createElement("span");
+      style.className = "xst-reply-style";
+      style.textContent = option.style || "回复";
+      head.appendChild(style);
+      card.appendChild(head);
+
+      const text = document.createElement("div");
+      text.className = "xst-reply-text";
+      text.textContent = option.text;
+      card.appendChild(text);
+
+      if (Array.isArray(option.warnings) && option.warnings.length) {
+        const warnings = document.createElement("div");
+        warnings.className = "xst-warnings";
+        warnings.textContent = option.warnings
+          .map((warning) => `• ${warning}`)
+          .join("\n");
+        card.appendChild(warnings);
+      }
+
+      const meta = document.createElement("div");
+      meta.className = "xst-reply-meta";
+
+      const count = document.createElement("span");
+      count.className = "xst-count";
+      count.textContent = `${option.charCount} 字符`;
+
+      const copyButton = document.createElement("button");
+      copyButton.type = "button";
+      copyButton.className = "xst-btn xst-btn-ghost";
+      copyButton.dataset.action = "copy-reply";
+      copyButton.dataset.index = String(index);
+      copyButton.textContent = "复制";
+
+      const useButton = document.createElement("button");
+      useButton.type = "button";
+      useButton.className = "xst-btn xst-btn-primary";
+      useButton.dataset.action = "use-reply";
+      useButton.dataset.index = String(index);
+      useButton.textContent = "使用";
+
+      meta.append(count, copyButton, useButton);
+      card.appendChild(meta);
+      container.appendChild(card);
+    });
+  }
+
+  function showReplyOptionsState(options) {
+    const { els } = getUi();
+    resetPanelBody(els);
+    els.title.textContent = "回复建议";
+    els.panel.hidden = false;
+    els.replyOptions.hidden = false;
+    els.replyActions.hidden = false;
+    renderReplyOptions(els.replyOptions, options);
     positionPanel();
   }
 
@@ -172,11 +249,15 @@
     positionPanel();
   }
 
-  function showErrorState(message, { offerOptions = false } = {}) {
+  function showErrorState(message, { offerOptions = false, replyMode = false } = {}) {
     const { els } = getUi();
     resetPanelBody(els);
 
-    els.title.textContent = offerOptions ? "需要配置" : "翻译失败";
+    els.title.textContent = offerOptions
+      ? "需要配置"
+      : replyMode
+        ? "生成回复失败"
+        : "翻译失败";
     els.panel.hidden = false;
     els.message.hidden = false;
     els.message.textContent = message;
@@ -233,14 +314,15 @@
     }
   }
 
-  async function translateEditor(editor) {
+  async function translateEditor(editor, replyContext = null) {
     if (pending) {
       showToast("正在翻译或预览中，请先处理当前卡片。");
       return;
     }
 
     const original = readEditor(editor).trim();
-    if (!original) return;
+    const replyMode = Boolean(replyContext && replyContext.text);
+    if (!replyMode && !original) return;
     if (Array.from(original).length > MAX_INPUT_CHARS) {
       showToast(`内容过长，最多支持 ${MAX_INPUT_CHARS} 字符。`, "error");
       return;
@@ -252,21 +334,28 @@
       editor,
       original,
       translated: "",
-      warnings: []
+      warnings: [],
+      options: [],
+      replyContext: replyMode ? replyContext : null,
+      replyMode
     };
 
-    showLoadingState(editor);
+    showLoadingState(editor, replyMode);
 
     let response;
     try {
-      response = await chrome.runtime.sendMessage({
-        type: "TRANSLATE",
-        text: original
-      });
+      const message = replyMode
+        ? {
+            type: "SUGGEST_REPLIES",
+            originalPost: replyContext.text,
+            draft: original
+          }
+        : { type: "TRANSLATE", text: original };
+      response = await chrome.runtime.sendMessage(message);
     } catch {
       if (!pending || pending.id !== id) return;
       pending = null;
-      showErrorState("扩展连接失败，请刷新 X 页面后重试。");
+      showErrorState("扩展连接失败，请刷新 X 页面后重试。", { replyMode });
       return;
     }
 
@@ -281,15 +370,18 @@
         "invalid_key"
       ].includes(error.code);
       showErrorState(
-        error.message || "翻译失败，请稍后重试。",
-        { offerOptions }
+        error.message ||
+          (replyMode
+            ? "生成回复失败，请稍后重试。"
+            : "翻译失败，请稍后重试。"),
+        { offerOptions, replyMode }
       );
       return;
     }
 
     if (!editor.isConnected) {
       pending = null;
-      showErrorState("输入框已关闭，译文未应用。");
+      showErrorState("输入框已关闭，内容未应用。", { replyMode });
       return;
     }
 
@@ -298,7 +390,23 @@
       normalizeForCompare(original)
     ) {
       pending = null;
-      showErrorState("输入框内容已变化，译文未应用。请重新触发翻译。");
+      showErrorState("输入框内容已变化，结果未应用。请重新触发翻译。", {
+        replyMode
+      });
+      return;
+    }
+
+    if (replyMode) {
+      const options = Array.isArray(response.options) ? response.options : [];
+      if (!options.length) {
+        pending = null;
+        showErrorState("模型没有返回可用的回复建议，请重试或换一个模型。", {
+          replyMode: true
+        });
+        return;
+      }
+      pending.options = options;
+      showReplyOptionsState(options);
       return;
     }
 
@@ -329,6 +437,14 @@
 
     const action = target.getAttribute("data-action");
 
+    if (action === "regenerate-replies") {
+      if (!pending?.replyContext || !pending?.editor) return;
+      const { editor, replyContext } = pending;
+      pending = null;
+      translateEditor(editor, replyContext);
+      return;
+    }
+
     if (action === "close") {
       closePanel();
       return;
@@ -340,6 +456,41 @@
         await chrome.runtime.sendMessage({ type: "OPEN_OPTIONS" });
       } catch {
         showToast("无法打开设置页，请点击浏览器工具栏中的扩展图标。", "error");
+      }
+      return;
+    }
+
+    if (action === "copy-reply") {
+      const index = Number(target.getAttribute("data-index"));
+      const option = pending?.options?.[index];
+      if (!option?.text) return;
+      const copied = await copyText(option.text);
+      showToast(
+        copied ? "已复制该回复。" : "复制失败，请手动选中回复复制。",
+        copied ? "success" : "error"
+      );
+      return;
+    }
+
+    if (action === "use-reply") {
+      const index = Number(target.getAttribute("data-index"));
+      const option = pending?.options?.[index];
+      if (!option?.text || !pending?.editor) return;
+
+      const { editor } = pending;
+      const replaced = await replaceEditorText(editor, option.text);
+
+      if (replaced) {
+        closePanel();
+        showToast("已替换为英文，发送前记得再检查一下。", "success");
+      } else {
+        const copied = await copyText(option.text);
+        showToast(
+          copied
+            ? "自动替换失败，已复制该回复，请手动粘贴。"
+            : "自动替换失败，请手动复制回复。",
+          "error"
+        );
       }
       return;
     }
@@ -421,11 +572,13 @@
     if (spaceTimestamps.length < 3) return;
     spaceTimestamps = [];
 
-    if (!readEditor(editor).trim()) return;
+    const draft = readEditor(editor).trim();
+    const replyContext = findReplyContext(editor);
+    if (!draft && !replyContext) return;
 
     event.preventDefault();
     event.stopPropagation();
-    translateEditor(editor);
+    translateEditor(editor, replyContext);
   }
 
   document.addEventListener("keydown", onKeyDown, true);

@@ -65,8 +65,36 @@
     return composer ? editable : null;
   }
 
-  function selectEditorContents(editor) {
-    const selection = window.getSelection();
+  function findReplyContext(editor) {
+    if (!isElement(editor)) return null;
+
+    const scope =
+      editor.closest("article") || editor.closest('[role="dialog"]');
+    if (!scope || typeof scope.querySelectorAll !== "function") return null;
+
+    const inputRoot = editor.parentElement || null;
+    const nodes = scope.querySelectorAll(
+      '[data-testid="tweetText"], div[dir="auto"].whitespace-pre-wrap'
+    );
+    for (const node of nodes) {
+      if (!node || node === editor) continue;
+      if (typeof editor.contains === "function" && editor.contains(node)) {
+        continue;
+      }
+      if (
+        inputRoot &&
+        typeof inputRoot.contains === "function" &&
+        inputRoot.contains(node)
+      ) {
+        continue;
+      }
+      const text = String(node.innerText || node.textContent || "").trim();
+      if (text) return { text };
+    }
+    return null;
+  }
+
+  function selectEditorContents(editor) {    const selection = window.getSelection();
     if (!selection) return false;
     const range = document.createRange();
     range.selectNodeContents(editor);
@@ -157,6 +185,7 @@
 
   globalThis.XSTComposer = {
     findComposer,
+    findReplyContext,
     readEditor,
     normalizeForCompare,
     textsMatch,

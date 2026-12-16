@@ -4,10 +4,23 @@ import {
   parseChatResponse
 } from "./lib/providers.js";
 import { validateTranslation } from "./lib/validate.js";
+import { buildTranslationSystemPrompt } from "./lib/prompt.js";
+import {
+  buildReplyOptions,
+  buildReplySystemPrompt,
+  buildReplyUserMessage
+} from "./lib/replies.js";
 
 const REQUEST_TIMEOUT_MS = 45_000;
 const MAX_INPUT_CHARS = 4_000;
-const DEFAULT_SETTINGS = { provider: "openai", apiKey: "", model: "" };
+const MAX_POST_CHARS = 4_000;
+const DEFAULT_SETTINGS = {
+  provider: "openai",
+  apiKey: "",
+  model: "",
+  translationPreference: "",
+  replyPreference: ""
+};
 
 class TranslateError extends Error {
   constructor(code, message) {
@@ -56,18 +69,7 @@ function httpError(status, detail) {
   );
 }
 
-async function translateFromSettings(rawText) {
-  const input = typeof rawText === "string" ? rawText.trim() : "";
-  if (!input) {
-    throw new TranslateError("empty_input", "输入框里还没有可翻译的文字。");
-  }
-  if (Array.from(input).length > MAX_INPUT_CHARS) {
-    throw new TranslateError(
-      "too_long",
-      `内容过长，最多支持 ${MAX_INPUT_CHARS} 字符。`
-    );
-  }
-
+async function getProviderConfig() {
   const settings = await chrome.storage.local.get(DEFAULT_SETTINGS);
   const provider = getProvider(settings.provider);
   if (!provider) {
@@ -85,11 +87,27 @@ async function translateFromSettings(rawText) {
     );
   }
 
+  return {
+    provider,
+    apiKey,
+    model: settings.model,
+    translationPreference: settings.translationPreference || "",
+    replyPreference: settings.replyPreference || ""
+  };
+}
+
+async function requestChat({
+  provider,
+  apiKey,
+  model,
+  requestOptions,
+  emptyMessage
+}) {
   const request = buildChatRequest({
     providerId: provider.id,
     apiKey,
-    model: settings.model,
-    text: input
+    model,
+    ...requestOptions
   });
 
   const controller = new AbortController();
@@ -141,11 +159,36 @@ async function translateFromSettings(rawText) {
 
   const parsed = parseChatResponse(data);
   if (!parsed.text) {
+    throw new TranslateError("empty_response", emptyMessage);
+  }
+
+  return { parsed, provider, model: request.model };
+}
+
+async function translateFromSettings(rawText) {
+  const input = typeof rawText === "string" ? rawText.trim() : "";
+  if (!input) {
+    throw new TranslateError("empty_input", "输入框里还没有可翻译的文字。");
+  }
+  if (Array.from(input).length > MAX_INPUT_CHARS) {
     throw new TranslateError(
-      "empty_response",
-      "模型没有返回译文，请重试或换一个模型。"
+      "too_long",
+      `内容过长，最多支持 ${MAX_INPUT_CHARS} 字符。`
     );
   }
+
+  const { provider, apiKey, model, translationPreference } =
+    await getProviderConfig();
+  const { parsed, model: usedModel } = await requestChat({
+    provider,
+    apiKey,
+    model,
+    requestOptions: {
+      text: input,
+      systemPrompt: buildTranslationSystemPrompt(translationPreference)
+    },
+    emptyMessage: "模型没有返回译文，请重试或换一个模型。"
+  });
 
   const { warnings, charCount } = validateTranslation(input, parsed.text);
   if (parsed.finishReason === "length") {
@@ -157,18 +200,76 @@ async function translateFromSettings(rawText) {
     warnings,
     charCount,
     provider: provider.id,
-    model: request.model
+    model: usedModel
   };
 }
 
-function toErrorResponse(error) {
+async function suggestRepliesFromSettings({ originalPost, draft }) {
+  const post = typeof originalPost === "string" ? originalPost.trim() : "";
+  if (!post) {
+    throw new TranslateError("empty_post", "没有读取到原帖内容。");
+  }
+
+  const draftText = typeof draft === "string" ? draft.trim() : "";
+  if (Array.from(draftText).length > MAX_INPUT_CHARS) {
+    throw new TranslateError(
+      "too_long",
+      `内容过长，最多支持 ${MAX_INPUT_CHARS} 字符。`
+    );
+  }
+
+  const postChars = Array.from(post);
+  const limitedPost =
+    postChars.length > MAX_POST_CHARS
+      ? postChars.slice(0, MAX_POST_CHARS).join("")
+      : post;
+
+  const { provider, apiKey, model, replyPreference } =
+    await getProviderConfig();
+  const { parsed, model: usedModel } = await requestChat({
+    provider,
+    apiKey,
+    model,
+    requestOptions: {
+      systemPrompt: buildReplySystemPrompt(replyPreference),
+      userMessage: buildReplyUserMessage({
+        originalPost: limitedPost,
+        draft: draftText
+      }),
+      temperature: 0.7,
+      maxTokens: 1_200
+    },
+    emptyMessage: "模型没有返回可用的回复建议，请重试或换一个模型。"
+  });
+
+  const options = buildReplyOptions(parsed.text, draftText);
+  if (!options.length) {
+    throw new TranslateError(
+      "empty_response",
+      "模型没有返回可用的回复建议，请重试或换一个模型。"
+    );
+  }
+  if (parsed.finishReason === "length") {
+    for (const option of options) {
+      option.warnings.push("回复可能被截断，建议重试或换一个模型。");
+    }
+  }
+
+  return {
+    options,
+    provider: provider.id,
+    model: usedModel
+  };
+}
+
+function toErrorResponse(error, fallbackMessage = "翻译失败，请稍后重试。") {
   if (error instanceof TranslateError) {
     return { ok: false, error: { code: error.code, message: error.message } };
   }
   console.error("X Style Translator: unexpected error");
   return {
     ok: false,
-    error: { code: "unexpected", message: "翻译失败，请稍后重试。" }
+    error: { code: "unexpected", message: fallbackMessage }
   };
 }
 
@@ -179,6 +280,18 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     translateFromSettings(message.text).then(
       (result) => sendResponse({ ok: true, ...result }),
       (error) => sendResponse(toErrorResponse(error))
+    );
+    return true;
+  }
+
+  if (message.type === "SUGGEST_REPLIES") {
+    suggestRepliesFromSettings({
+      originalPost: message.originalPost,
+      draft: message.draft
+    }).then(
+      (result) => sendResponse({ ok: true, ...result }),
+      (error) =>
+        sendResponse(toErrorResponse(error, "生成回复失败，请稍后重试。"))
     );
     return true;
   }

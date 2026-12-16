@@ -34,7 +34,8 @@ function formatMissing(label, missing) {
   return `译文可能丢失或改写了${label}：${shown}${more}`;
 }
 
-export function validateTranslation(original, translated) {
+export function validateTranslation(original, translated, options = {}) {
+  const { checkEmojiCount = true } = options;
   const warnings = [];
   const originalTokens = extractTokens(original);
   const translatedTokens = extractTokens(translated);
@@ -69,7 +70,7 @@ export function validateTranslation(original, translated) {
 
   const originalEmojiCount = (original.match(EMOJI_RE) || []).length;
   const translatedEmojiCount = (translated.match(EMOJI_RE) || []).length;
-  if (originalEmojiCount !== translatedEmojiCount) {
+  if (checkEmojiCount && originalEmojiCount !== translatedEmojiCount) {
     warnings.push(
       `表情符号数量有变化：原文 ${originalEmojiCount} 个，译文 ${translatedEmojiCount} 个`
     );
