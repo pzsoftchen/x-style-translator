@@ -19,6 +19,13 @@ test("user message wraps source text in text tags", () => {
   assert.equal(buildUserMessage("你好"), "<text>\n你好\n</text>");
 });
 
+test("user message asks for a fresh alternative when previous translation exists", () => {
+  const message = buildUserMessage("你好", "Hello");
+  assert.match(message, /<text>\n你好\n<\/text>/);
+  assert.match(message, /<previous_translation>\nHello\n<\/previous_translation>/);
+  assert.match(message, /different natural English phrasing/i);
+});
+
 test("withUserPreferences returns the base prompt when preference is empty", () => {
   assert.equal(buildTranslationSystemPrompt("  "), SYSTEM_PROMPT);
   assert.equal(withUserPreferences("base", ""), "base");

@@ -11,8 +11,14 @@ Rules:
 - Aim for 240 characters or fewer when possible. Never pad the text.
 - Output only the final English text. No quotes, labels, explanations, or notes.`;
 
-export function buildUserMessage(text) {
-  return `<text>\n${text}\n</text>`;
+export function buildUserMessage(text, previousTranslation = "") {
+  const base = `<text>\n${text}\n</text>`;
+  const previous =
+    typeof previousTranslation === "string"
+      ? previousTranslation.trim()
+      : "";
+  if (!previous) return base;
+  return `${base}\n\n<previous_translation>\n${previous}\n</previous_translation>\nThe previous translation was acceptable, but the user wants a fresh alternative. Provide a noticeably different natural English phrasing while following all rules above.`;
 }
 
 export const MAX_PREFERENCE_CHARS = 500;
