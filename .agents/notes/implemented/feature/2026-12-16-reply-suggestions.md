@@ -11,8 +11,8 @@ Status: implemented
 - 在 `src/lib/composer.js` 增加 `findReplyContext(editor)`：从当前输入框向上查找 `article` 或 `[role="dialog"]`，读取作用域内的 `[data-testid="tweetText"]` 或 `div[dir="auto"].whitespace-pre-wrap`，跳过编辑器自身以及输入框字段容器（`editor.parentElement`）内部的节点，返回原帖文本。回复弹窗的 `[data-composer]` 位于弹窗表面、包含原帖预览，因此不能简单跳过 `[data-composer]` 下的所有节点。
 - 三连空格触发方式保持不变。`src/content.js` 在回帖上下文中即使草稿为空也允许触发；有草稿时把草稿作为用户意图发送，无草稿时只发送原帖。
 - 回帖上下文发送 `SUGGEST_REPLIES` 消息，携带 `originalPost` 和可选的 `draft`；`src/background.js` 使用 `REPLY_SYSTEM_PROMPT` 与 `buildReplyUserMessage` 请求服务商。
-- 模型返回 JSON 字符串数组；`src/lib/replies.js` 的 `parseReplySuggestions` 解析并最多取 3 条，`buildReplyOptions` 生成 `{ text, warnings, charCount }`；有草稿时复用 `validateTranslation` 检查 @ 用户名、# 标签、URL、数字、emoji 和 280 字符限制，无草稿时只检查 280 字符限制。
-- 预览面板新增多候选模式：标题“回复建议”，每条候选卡片显示文本、字符数、警告以及“复制”“使用”按钮；只有点击“使用”才调用 `replaceEditorText` 替换输入框，不自动发送。
+- 模型返回 JSON 对象数组（`style` 与 `text`）；`src/lib/replies.js` 的 `parseReplySuggestions` 解析并最多取 3 条，映射为“自然 / 简洁 / 有互动感”风格，`buildReplyOptions` 生成 `{ style, text, warnings, charCount }`；有草稿时复用 `validateTranslation` 检查 @ 用户名、# 标签、URL、数字和 280 字符限制（关闭 emoji 数量变化警告，避免生成回复自然添加 emoji 时产生噪音），无草稿时只检查 280 字符限制。
+- 预览面板新增多候选模式：标题“回复建议”，每条候选卡片显示风格标签、文本、字符数、警告以及“复制”“使用”按钮，底部提供“换一批”重新生成；只有点击“使用”才调用 `replaceEditorText` 替换输入框，不自动发送。
 - 原帖文本最多截取 4000 字符发送，草稿继续受 4000 字符上限约束。
 
 ## 曾考虑的替代方案
@@ -34,6 +34,6 @@ Status: implemented
 - `tests/replies.test.js` 覆盖消息构造、JSON/代码围栏/编号列表解析、候选截断、草稿保留项校验和长度警告。
 - `tests/composer.test.js` 覆盖 `findReplyContext` 的文章/弹窗上下文场景、跳过 composer 内容以及无回复上下文返回 `null`。
 - `tests/providers.test.js` 覆盖自定义系统提示词、用户消息和生成参数。
-- Chrome for Testing 模拟回帖 DOM：有草稿和空草稿两种模式都能展示 3 条候选并替换输入框，请求体分别包含和不包含 `<draft>`。
+- Chrome for Testing 模拟回帖 DOM：有草稿和空草稿两种模式都能展示 3 条带风格标签的候选并替换输入框，请求体分别包含和不包含 `<draft>`；“换一批”会重新发送请求；模拟回复带 emoji 时不再产生 emoji 数量警告。
 - 真实 X 回复弹窗（已登录 Chrome，`x.com/compose/post?in_reply_to=...`）：读取原帖成功，三连空格生成 3 条候选，点击“使用”替换输入框成功；测试草稿随后已清空。
 - `npm test`、`npm run check`、`npx --yes @saydone/dab@0.2.2 detect --strict` 和 `node scripts/dab-check.mjs --strict` 通过。

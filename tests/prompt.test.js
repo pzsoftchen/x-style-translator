@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 
 import {
   SYSTEM_PROMPT,
+  buildTranslationSystemPrompt,
   buildUserMessage,
-  normalizeModelOutput
+  normalizeModelOutput,
+  withUserPreferences
 } from "../src/lib/prompt.js";
 
 test("system prompt asks for X-native English and preservation", () => {
@@ -15,6 +17,24 @@ test("system prompt asks for X-native English and preservation", () => {
 
 test("user message wraps source text in text tags", () => {
   assert.equal(buildUserMessage("你好"), "<text>\n你好\n</text>");
+});
+
+test("withUserPreferences returns the base prompt when preference is empty", () => {
+  assert.equal(buildTranslationSystemPrompt("  "), SYSTEM_PROMPT);
+  assert.equal(withUserPreferences("base", ""), "base");
+});
+
+test("withUserPreferences appends bounded user preferences", () => {
+  const prompt = buildTranslationSystemPrompt("更口语一点，少用感叹号");
+  assert.match(
+    prompt,
+    /<user_preferences>\n更口语一点，少用感叹号\n<\/user_preferences>/
+  );
+
+  const long = "a".repeat(600);
+  const bounded = buildTranslationSystemPrompt(long);
+  assert.ok(bounded.includes("a".repeat(500)));
+  assert.ok(!bounded.includes("a".repeat(501)));
 });
 
 test("normalizeModelOutput unwraps a fenced code block", () => {

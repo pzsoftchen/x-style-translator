@@ -1,4 +1,5 @@
 import { validateTranslation, X_CHAR_LIMIT } from "./validate.js";
+import { withUserPreferences } from "./prompt.js";
 
 export const REPLY_SYSTEM_PROMPT = `You write natural English replies on X (Twitter).
 
@@ -11,7 +12,12 @@ Rules:
 - Keep each reply concise, under 240 characters when possible, and ready to post.
 - Preserve @mentions, #hashtags, URLs, numbers, and emojis from the draft when present.
 - Do not include quotes, labels, explanations, or numbering inside each reply.
-- Return only a JSON array of 3 strings.`;
+- Return only a JSON array of 3 objects in this order, each with keys "style" and "text": [{"style":"natural","text":"..."},{"style":"concise","text":"..."},{"style":"playful","text":"..."}].
+- The style values must be exactly "natural", "concise", and "playful" in that order.`;
+
+export function buildReplySystemPrompt(preference) {
+  return withUserPreferences(REPLY_SYSTEM_PROMPT, preference);
+}
 
 export function buildReplyUserMessage({ originalPost, draft }) {
   const post = String(originalPost || "").trim();
@@ -29,12 +35,33 @@ function stripCodeFence(raw) {
   return fence ? fence[1].trim() : trimmed;
 }
 
-function normalizeSuggestion(item) {
-  if (typeof item === "string") return item.trim();
-  if (item && typeof item === "object" && typeof item.text === "string") {
-    return item.text.trim();
+const STYLE_LABELS = {
+  natural: "自然",
+  concise: "简洁",
+  playful: "有互动感",
+  engaging: "有互动感"
+};
+const DEFAULT_STYLE_LABELS = ["自然", "简洁", "有互动感"];
+
+function normalizeStyle(style, index) {
+  const key = String(style || "").trim().toLowerCase();
+  if (STYLE_LABELS[key]) return STYLE_LABELS[key];
+  if (key === "自然" || key === "简洁" || key === "有互动感") return key;
+  return DEFAULT_STYLE_LABELS[index] || "回复";
+}
+
+function normalizeSuggestion(item, index) {
+  if (typeof item === "string") {
+    const text = item.trim();
+    return text ? { style: normalizeStyle("", index), text } : null;
   }
-  return "";
+  if (item && typeof item === "object" && typeof item.text === "string") {
+    const text = item.text.trim();
+    return text
+      ? { style: normalizeStyle(item.style, index), text }
+      : null;
+  }
+  return null;
 }
 
 export function parseReplySuggestions(raw) {
@@ -48,7 +75,7 @@ export function parseReplySuggestions(raw) {
     const parsed = JSON.parse(text);
     parsedJson = true;
     if (Array.isArray(parsed)) {
-      items = parsed.map(normalizeSuggestion);
+      items = parsed.map((item, index) => normalizeSuggestion(item, index));
     }
   } catch {
     // Fall back to a numbered or bulleted list.
@@ -59,21 +86,20 @@ export function parseReplySuggestions(raw) {
       .split(/\n+/)
       .map((line) => line.replace(/^\s*(?:[-*]|\d+[.)、])\s*/, "").trim())
       .filter(Boolean);
-    items = lines;
+    items = lines.map((line, index) => normalizeSuggestion(line, index));
   }
 
-  return items
-    .map(normalizeSuggestion)
-    .filter(Boolean)
-    .slice(0, 3);
+  return items.filter(Boolean).slice(0, 3);
 }
 
 export function buildReplyOptions(raw, draft = "") {
   const draftText = typeof draft === "string" ? draft.trim() : "";
-  return parseReplySuggestions(raw).map((text) => {
+  return parseReplySuggestions(raw).map(({ style, text }) => {
     if (draftText) {
-      const { warnings, charCount } = validateTranslation(draftText, text);
-      return { text, warnings, charCount };
+      const { warnings, charCount } = validateTranslation(draftText, text, {
+        checkEmojiCount: false
+      });
+      return { style, text, warnings, charCount };
     }
 
     const charCount = Array.from(text).length;
@@ -83,6 +109,6 @@ export function buildReplyOptions(raw, draft = "") {
         `回复有 ${charCount} 字符，超过 X 普通账号的 ${X_CHAR_LIMIT} 字符限制（Premium 可更长）`
       );
     }
-    return { text, warnings, charCount };
+    return { style, text, warnings, charCount };
   });
 }

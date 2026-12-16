@@ -56,6 +56,11 @@
             <button class="xst-btn xst-btn-primary" type="button" data-action="replace">替换输入框</button>
           </div>
         </footer>
+        <footer class="xst-foot" data-el="replyActions" hidden>
+          <div class="xst-actions">
+            <button class="xst-btn xst-btn-ghost" type="button" data-action="regenerate-replies">换一批</button>
+          </div>
+        </footer>
         <footer class="xst-foot" data-el="errorActions" hidden>
           <div class="xst-actions">
             <button class="xst-btn xst-btn-ghost" type="button" data-action="close">关闭</button>
@@ -142,6 +147,7 @@
     els.replyOptions.hidden = true;
     els.replyOptions.textContent = "";
     els.resultActions.hidden = true;
+    els.replyActions.hidden = true;
     els.errorActions.hidden = true;
   }
 
@@ -161,6 +167,15 @@
     options.forEach((option, index) => {
       const card = document.createElement("div");
       card.className = "xst-reply-option";
+
+      const head = document.createElement("div");
+      head.className = "xst-reply-head";
+
+      const style = document.createElement("span");
+      style.className = "xst-reply-style";
+      style.textContent = option.style || "回复";
+      head.appendChild(style);
+      card.appendChild(head);
 
       const text = document.createElement("div");
       text.className = "xst-reply-text";
@@ -209,6 +224,7 @@
     els.title.textContent = "回复建议";
     els.panel.hidden = false;
     els.replyOptions.hidden = false;
+    els.replyActions.hidden = false;
     renderReplyOptions(els.replyOptions, options);
     positionPanel();
   }
@@ -320,6 +336,7 @@
       translated: "",
       warnings: [],
       options: [],
+      replyContext: replyMode ? replyContext : null,
       replyMode
     };
 
@@ -419,6 +436,14 @@
     if (!target) return;
 
     const action = target.getAttribute("data-action");
+
+    if (action === "regenerate-replies") {
+      if (!pending?.replyContext || !pending?.editor) return;
+      const { editor, replyContext } = pending;
+      pending = null;
+      translateEditor(editor, replyContext);
+      return;
+    }
 
     if (action === "close") {
       closePanel();

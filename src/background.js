@@ -4,16 +4,23 @@ import {
   parseChatResponse
 } from "./lib/providers.js";
 import { validateTranslation } from "./lib/validate.js";
+import { buildTranslationSystemPrompt } from "./lib/prompt.js";
 import {
   buildReplyOptions,
-  buildReplyUserMessage,
-  REPLY_SYSTEM_PROMPT
+  buildReplySystemPrompt,
+  buildReplyUserMessage
 } from "./lib/replies.js";
 
 const REQUEST_TIMEOUT_MS = 45_000;
 const MAX_INPUT_CHARS = 4_000;
 const MAX_POST_CHARS = 4_000;
-const DEFAULT_SETTINGS = { provider: "openai", apiKey: "", model: "" };
+const DEFAULT_SETTINGS = {
+  provider: "openai",
+  apiKey: "",
+  model: "",
+  translationPreference: "",
+  replyPreference: ""
+};
 
 class TranslateError extends Error {
   constructor(code, message) {
@@ -80,7 +87,13 @@ async function getProviderConfig() {
     );
   }
 
-  return { provider, apiKey, model: settings.model };
+  return {
+    provider,
+    apiKey,
+    model: settings.model,
+    translationPreference: settings.translationPreference || "",
+    replyPreference: settings.replyPreference || ""
+  };
 }
 
 async function requestChat({
@@ -164,12 +177,16 @@ async function translateFromSettings(rawText) {
     );
   }
 
-  const { provider, apiKey, model } = await getProviderConfig();
+  const { provider, apiKey, model, translationPreference } =
+    await getProviderConfig();
   const { parsed, model: usedModel } = await requestChat({
     provider,
     apiKey,
     model,
-    requestOptions: { text: input },
+    requestOptions: {
+      text: input,
+      systemPrompt: buildTranslationSystemPrompt(translationPreference)
+    },
     emptyMessage: "模型没有返回译文，请重试或换一个模型。"
   });
 
@@ -207,13 +224,14 @@ async function suggestRepliesFromSettings({ originalPost, draft }) {
       ? postChars.slice(0, MAX_POST_CHARS).join("")
       : post;
 
-  const { provider, apiKey, model } = await getProviderConfig();
+  const { provider, apiKey, model, replyPreference } =
+    await getProviderConfig();
   const { parsed, model: usedModel } = await requestChat({
     provider,
     apiKey,
     model,
     requestOptions: {
-      systemPrompt: REPLY_SYSTEM_PROMPT,
+      systemPrompt: buildReplySystemPrompt(replyPreference),
       userMessage: buildReplyUserMessage({
         originalPost: limitedPost,
         draft: draftText

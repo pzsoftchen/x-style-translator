@@ -15,6 +15,23 @@ export function buildUserMessage(text) {
   return `<text>\n${text}\n</text>`;
 }
 
+export const MAX_PREFERENCE_CHARS = 500;
+
+export function withUserPreferences(basePrompt, preference) {
+  const text =
+    typeof preference === "string"
+      ? Array.from(preference.trim())
+          .slice(0, MAX_PREFERENCE_CHARS)
+          .join("")
+      : "";
+  if (!text) return basePrompt;
+  return `${basePrompt}\n\nAdditional user preferences (follow these when they do not conflict with the rules above):\n<user_preferences>\n${text}\n</user_preferences>`;
+}
+
+export function buildTranslationSystemPrompt(preference) {
+  return withUserPreferences(SYSTEM_PROMPT, preference);
+}
+
 export function normalizeModelOutput(raw) {
   if (typeof raw !== "string") return "";
 

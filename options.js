@@ -7,6 +7,8 @@ const els = {
   keyLink: document.getElementById("keyLink"),
   model: document.getElementById("model"),
   modelHint: document.getElementById("modelHint"),
+  translationPreference: document.getElementById("translationPreference"),
+  replyPreference: document.getElementById("replyPreference"),
   save: document.getElementById("save"),
   test: document.getElementById("test"),
   status: document.getElementById("status"),
@@ -14,7 +16,13 @@ const els = {
 };
 
 const TEST_TEXT = "你好！今天天气不错，适合出去走走。";
-const DEFAULTS = { provider: "openai", apiKey: "", model: "" };
+const DEFAULTS = {
+  provider: "openai",
+  apiKey: "",
+  model: "",
+  translationPreference: "",
+  replyPreference: ""
+};
 let previousProvider = "openai";
 
 function setStatus(message, kind = "") {
@@ -48,6 +56,8 @@ async function init() {
 
   const provider = fillProviderUi(providerId);
   els.model.value = settings.model || provider.defaultModel;
+  els.translationPreference.value = settings.translationPreference || "";
+  els.replyPreference.value = settings.replyPreference || "";
   previousProvider = providerId;
   setStatus("");
 }
@@ -62,9 +72,17 @@ async function saveSettings({ announce = true } = {}) {
 
   const apiKey = els.apiKey.value.trim();
   const model = els.model.value.trim() || provider.defaultModel;
+  const translationPreference = els.translationPreference.value.trim();
+  const replyPreference = els.replyPreference.value.trim();
   els.model.value = model;
 
-  await chrome.storage.local.set({ provider: providerId, apiKey, model });
+  await chrome.storage.local.set({
+    provider: providerId,
+    apiKey,
+    model,
+    translationPreference,
+    replyPreference
+  });
 
   if (announce) {
     setStatus(
@@ -73,7 +91,13 @@ async function saveSettings({ announce = true } = {}) {
     );
   }
 
-  return { providerId, apiKey, model };
+  return {
+    providerId,
+    apiKey,
+    model,
+    translationPreference,
+    replyPreference
+  };
 }
 
 els.provider.addEventListener("change", () => {

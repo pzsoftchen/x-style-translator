@@ -18,7 +18,7 @@ When the user triggers reply suggestions in a reply composer, the extension also
 
 ### Local settings
 
-The extension stores the selected provider, model name, and API key locally. It does not use analytics, advertising, or tracking.
+The extension stores the selected provider, model name, API key, and optional writing preferences locally. It does not use analytics, advertising, or tracking.
 
 ## Permissions
 
