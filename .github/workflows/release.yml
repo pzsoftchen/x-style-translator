@@ -1,0 +1,83 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Normalize DAB projection
+        run: npx --yes @saydone/dab@0.2.3 normalize
+
+      - name: Check generated files are current
+        run: |
+          if [ -n "$(git status --porcelain --untracked-files=all)" ]; then
+            git status --porcelain --untracked-files=all
+            exit 1
+          fi
+
+      - name: Run DAB gates
+        run: node scripts/dab-check.mjs --strict
+
+      - name: Run release checks
+        run: npm run release:check
+
+      - name: Read version
+        id: version
+        run: echo "version=$(node -p "require('./manifest.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Verify tag matches extension version
+        run: test "v${{ steps.version.outputs.version }}" = "${GITHUB_REF_NAME}"
+
+      - name: Package extension
+        run: node scripts/release-check.mjs --package
+
+      - name: Upload extension package
+        uses: actions/upload-artifact@v7
+        with:
+          name: x-style-translator-extension
+          path: x-style-translator-v*.zip
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download extension package
+        uses: actions/download-artifact@v8
+        with:
+          name: x-style-translator-extension
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          zip="x-style-translator-v${VERSION}.zip"
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" "$zip" --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" "$zip" \
+              --title "${GITHUB_REF_NAME}" \
+              --generate-notes
+          fi

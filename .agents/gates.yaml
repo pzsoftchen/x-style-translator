@@ -27,6 +27,7 @@ gates:
         - dab.yaml
         - scripts/dab-check.mjs
         - scripts/dab-gates.json
+        - scripts/release-check.mjs
         - src/**
         - manifest.json
         - package.json

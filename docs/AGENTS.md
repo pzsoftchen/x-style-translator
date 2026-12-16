@@ -8,6 +8,7 @@
 - `docs/AGENTS.md` — 本指南：文档层级、放置规则和写作规则。
 - [architecture](architecture.md) — 架构事实和边界。
 - [.agents/notes/README.md](../.agents/notes/README.md) — 决策记录和可长期保留的结论，位于 `.agents/notes/{lifecycle}/{class}/`。
+- [releasing](releasing.md) — 版本发布流程 cookbook。
 - Cookbook 与 postmortem — 项目需要时放到 `docs/` 下，并从这里链接。
 
 ## 放置规则

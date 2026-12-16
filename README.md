@@ -76,11 +76,12 @@
 
 ## 开发与测试
 
-需要 Node.js 20+（测试用）。扩展本身无构建步骤。
+需要 Node.js 24.9+（测试和 DAB 门禁使用）。扩展本身无构建步骤。
 
 ```bash
 npm test
 npm run check
+npm run release:check
 ```
 
 目录结构：
@@ -122,3 +123,7 @@ x-style-translator/
 ## 隐私
 
 查看 [PRIVACY.md](PRIVACY.md)。当前 BYOK 版本中，开发者不接收用户输入文本；文本由扩展直接发送给用户选择的模型服务商。
+
+## 发布
+
+发布前检查、版本号、tag、GitHub Release 和 Chrome Web Store 上传步骤见 [docs/releasing.md](docs/releasing.md)。
