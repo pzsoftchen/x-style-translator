@@ -26,6 +26,13 @@ gates:
         - dab.yaml
         - scripts/dab-check.mjs
         - scripts/dab-gates.json
+        - src/**
+        - manifest.json
+        - package.json
+        - options.js
+        - options.html
+        - options.css
+        - icons/**
       docs:
         - "**/docs/**"
         - "**/README*"

@@ -59,7 +59,7 @@
 
 ## 已知限制
 
-- 只匹配 X 网页端的 `tweetTextarea_*` 发帖/回复输入框；搜索框、私信、邮件等不支持
+- 只匹配 X 网页端的发帖/回复输入框（新版 `[data-composer]` 内的 `<textarea>` 和旧版 `tweetTextarea_*` contenteditable）；搜索框、私信、邮件等不支持
 - X 的 DOM 随时可能变化；如果触发失效，需要更新选择器
 - 预览打开期间，如果输入框内容被改动，译文会被丢弃，避免覆盖新内容
 - 模型默认名可能随服务商调整；如果报模型不存在，请在设置里改成账号可用的模型
@@ -87,6 +87,7 @@ x-style-translator/
 │   ├── content.js         # X 页面：三连空格、预览、替换输入框
 │   ├── content.css        # 预览卡片样式
 │   └── lib/
+│       ├── composer.js    # X 输入框识别、读取与替换
 │       ├── prompt.js      # X 风格提示词与输出清洗
 │       ├── providers.js   # BYOK 服务商配置与请求构造
 │       └── validate.js    # 保留项与长度检查

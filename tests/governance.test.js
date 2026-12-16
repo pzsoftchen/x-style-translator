@@ -40,3 +40,17 @@ test("gate snapshot requires npm run check as the lint command", () => {
 test("gate snapshot classifies PRIVACY.md as documentation", () => {
   assert.ok(gateSnapshot.gates.change.paths.docs.includes("PRIVACY.md"));
 });
+
+test("gate snapshot classifies project source as code", () => {
+  for (const pattern of [
+    "src/**",
+    "manifest.json",
+    "package.json",
+    "options.js",
+    "options.html",
+    "options.css",
+    "icons/**"
+  ]) {
+    assert.ok(gateSnapshot.gates.change.paths.code.includes(pattern));
+  }
+});

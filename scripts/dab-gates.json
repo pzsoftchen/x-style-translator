@@ -2,7 +2,7 @@
   "version": 1,
   "generated": {
     "dabVersion": "0.2.1",
-    "sha256": "db51966bb61db3224f7e6b7514b92696647c92a8f2e63d4b7aebe45ae0230445"
+    "sha256": "f2f5e3f1d2805f9eb4bcb2e287418b853278618baac10da4c16b551355674bf6"
   },
   "gates": {
     "source": {
@@ -37,7 +37,14 @@
           ".gitignore",
           "dab.yaml",
           "scripts/dab-check.mjs",
-          "scripts/dab-gates.json"
+          "scripts/dab-gates.json",
+          "src/**",
+          "manifest.json",
+          "package.json",
+          "options.js",
+          "options.html",
+          "options.css",
+          "icons/**"
         ],
         "tests": [
           "**/test/**",

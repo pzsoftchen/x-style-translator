@@ -1,6 +1,9 @@
 (() => {
   "use strict";
 
+  const { findComposer, readEditor, normalizeForCompare, replaceEditorText } =
+    globalThis.XSTComposer;
+
   const ROOT_ID = "xst-root";
   const TRIGGER_WINDOW_MS = 900;
   const MAX_INPUT_CHARS = 4_000;
@@ -139,51 +142,6 @@
     }, 4_500);
   }
 
-  function readEditor(editor) {
-    return (editor.innerText || editor.textContent || "")
-      .replace(/\r\n/g, "\n")
-      .replace(/\u00a0/g, " ")
-      .replace(/\u200b/g, "")
-      .trimEnd();
-  }
-
-  function normalizeForCompare(text) {
-    return (text || "")
-      .replace(/\r\n/g, "\n")
-      .replace(/\u00a0/g, " ")
-      .replace(/\u200b/g, "")
-      .replace(/[ \t]+\n/g, "\n")
-      .trim();
-  }
-
-  function textsMatch(actual, expected) {
-    // Keep line breaks significant so a Draft.js replacement that squashes
-    // paragraphs is detected and can fall back to the paste path.
-    const normalize = (text) =>
-      normalizeForCompare(text)
-        .replace(/[ \t]+/g, " ")
-        .replace(/\n{2,}/g, "\n");
-    const a = normalize(actual);
-    const b = normalize(expected);
-    return a === b;
-  }
-
-  function findComposer(target) {
-    const element =
-      target instanceof Element
-        ? target
-        : document.activeElement instanceof Element
-          ? document.activeElement
-          : null;
-    if (!element) return null;
-
-    const editable = element.closest('[contenteditable="true"]');
-    if (!editable) return null;
-
-    const composer = editable.closest('[data-testid^="tweetTextarea_"]');
-    return composer ? editable : null;
-  }
-
   async function copyText(text) {
     if (!text) return false;
 
@@ -211,58 +169,6 @@
     } catch {
       return false;
     }
-  }
-
-  function selectEditorContents(editor) {
-    const selection = window.getSelection();
-    if (!selection) return false;
-    const range = document.createRange();
-    range.selectNodeContents(editor);
-    selection.removeAllRanges();
-    selection.addRange(range);
-    return true;
-  }
-
-  async function replaceEditorText(editor, text) {
-    if (!editor || !editor.isConnected) return false;
-
-    editor.focus({ preventScroll: true });
-    selectEditorContents(editor);
-
-    let inserted = false;
-    try {
-      inserted = document.execCommand("insertText", false, text);
-    } catch {
-      inserted = false;
-    }
-
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    if (inserted && textsMatch(readEditor(editor), text)) {
-      return true;
-    }
-
-    // Try a paste event, which X's rich-text editor may handle more reliably.
-    try {
-      editor.focus({ preventScroll: true });
-      selectEditorContents(editor);
-      const dataTransfer = new DataTransfer();
-      dataTransfer.setData("text/plain", text);
-      editor.dispatchEvent(
-        new ClipboardEvent("paste", {
-          clipboardData: dataTransfer,
-          bubbles: true,
-          cancelable: true
-        })
-      );
-      await new Promise((resolve) => setTimeout(resolve, 0));
-      if (textsMatch(readEditor(editor), text)) {
-        return true;
-      }
-    } catch {
-      // Fall back to copying the text for manual replacement.
-    }
-
-    return false;
   }
 
   async function translateEditor(editor) {
@@ -438,7 +344,7 @@
       return;
     }
 
-    const editor = findComposer(event.target);
+    const editor = findComposer(event.target, document.activeElement);
     if (!editor) {
       spaceTimestamps = [];
       return;
