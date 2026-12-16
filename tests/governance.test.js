@@ -56,6 +56,17 @@ test("gate snapshot classifies project source as code", () => {
   }
 });
 
+test("manifest and package versions stay aligned", () => {
+  const manifest = JSON.parse(
+    readFileSync(new URL("../manifest.json", import.meta.url), "utf8")
+  );
+  const pkg = JSON.parse(
+    readFileSync(new URL("../package.json", import.meta.url), "utf8")
+  );
+  assert.equal(manifest.version, pkg.version);
+  assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
+});
+
 test("release workflow validates tags and builds the extension package", () => {
   const releaseWorkflow = readFileSync(
     new URL("../.github/workflows/release.yml", import.meta.url),
