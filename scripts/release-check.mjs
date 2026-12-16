@@ -30,7 +30,12 @@ const REQUIRED_FILES = [
   "options.css"
 ];
 
-export const PACKAGE_FILES = ["manifest.json", ...REQUIRED_FILES, "PRIVACY.md"];
+export const PACKAGE_FILES = [
+  "manifest.json",
+  ...REQUIRED_FILES,
+  "PRIVACY.md",
+  "LICENSE"
+];
 
 export function isValidVersion(version) {
   if (typeof version !== "string" || !VERSION_RE.test(version)) {
@@ -187,6 +192,13 @@ export function checkRelease(root = process.cwd()) {
     } else if (!hasContactEmail(privacy)) {
       errors.push("PRIVACY.md Contact section needs an email address");
     }
+  }
+
+  const licenseResult = readText(join(root, "LICENSE"));
+  if (!licenseResult.ok) {
+    errors.push("LICENSE is missing or unreadable");
+  } else if (!licenseResult.value.trim()) {
+    errors.push("LICENSE is empty");
   }
 
   for (const file of REQUIRED_FILES) {

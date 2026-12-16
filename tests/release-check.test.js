@@ -39,6 +39,7 @@ const REQUIRED_FILES = [
 ];
 
 const PRIVACY = "# Privacy Policy\n\n## Contact\n\npzsoftchen@gmail.com\n";
+const LICENSE = "MIT License\n\nCopyright (c) 2026 pzsoftchen\n";
 
 function manifestWith(version = "1.2.3") {
   return JSON.stringify({
@@ -69,6 +70,7 @@ function createFixture(overrides = {}) {
     "manifest.json": manifestWith(),
     "package.json": JSON.stringify({ version: "1.2.3" }),
     "PRIVACY.md": PRIVACY,
+    LICENSE,
     ...overrides.files
   };
   for (const [file, content] of Object.entries(files)) {
@@ -184,6 +186,7 @@ test("checkRelease reports malformed JSON and manifest-referenced files", (t) =>
 test("PACKAGE_FILES lists the extension runtime files only", () => {
   assert.equal(PACKAGE_FILES.includes("manifest.json"), true);
   assert.equal(PACKAGE_FILES.includes("PRIVACY.md"), true);
+  assert.equal(PACKAGE_FILES.includes("LICENSE"), true);
   for (const file of REQUIRED_FILES) {
     assert.equal(PACKAGE_FILES.includes(file), true, file);
   }

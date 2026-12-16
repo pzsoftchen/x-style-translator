@@ -127,3 +127,7 @@ x-style-translator/
 ## 发布
 
 发布前检查、版本号、tag、GitHub Release 和 Chrome Web Store 上传步骤见 [docs/releasing.md](docs/releasing.md)。
+
+## 许可
+
+本项目采用 [MIT License](LICENSE)。

@@ -45,3 +45,4 @@ gates:
         - "**/AGENTS.md"
         - "**/CONTRIBUTING*"
         - PRIVACY.md
+        - LICENSE
