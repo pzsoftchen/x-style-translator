@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>X Style Translator 设置</title>
+    <title>X Style Translator Settings</title>
     <link rel="stylesheet" href="options.css" />
   </head>
   <body>
@@ -14,22 +14,22 @@
           <div class="eyebrow">BYOK · v0.1</div>
           <h1>X Style Translator</h1>
           <p class="subtitle">
-            在 X 的发帖 / 回复框里用中文（或其他语言）写，连按三次空格，检查英文预览后一键替换。
+            Write in X's post or reply composer in any language, press Space three times, review the preview, and replace with one click.
           </p>
         </div>
       </header>
 
       <section class="card">
         <div class="card-head">
-          <h2>模型服务</h2>
-          <span class="pill">Key 只存本地</span>
+          <h2>Model provider</h2>
+          <span class="pill">Key stored locally</span>
         </div>
         <p class="hint">
-          API Key 只保存在这台浏览器的本地存储中。翻译请求由扩展直接发送给你选择的服务商，不经过本扩展开发者的服务器。
+          Your API key is stored only in this browser's local storage. Requests go directly from the extension to the provider you select, not through the developer's server.
         </p>
 
         <div class="field">
-          <label for="provider">服务商</label>
+          <label for="provider">Provider</label>
           <select id="provider">
             <option value="openai">OpenAI</option>
             <option value="deepseek">DeepSeek</option>
@@ -48,16 +48,16 @@
               autocapitalize="off"
               spellcheck="false"
             />
-            <button id="toggleKey" class="btn ghost" type="button">显示</button>
+            <button id="toggleKey" class="btn ghost" type="button">Show</button>
           </div>
           <p class="hint">
-            <a id="keyLink" href="https://platform.openai.com/api-keys" target="_blank" rel="noreferrer">获取 API Key</a>
-            · 切换服务商后会清空当前 Key，避免把 Key 发给错误的服务商。
+            <a id="keyLink" href="https://platform.openai.com/api-keys" target="_blank" rel="noreferrer">Get API Key</a>
+            · Switching providers clears the current key so it is not sent to the wrong provider.
           </p>
         </div>
 
         <div class="field">
-          <label for="model">模型</label>
+          <label for="model">Model</label>
           <input
             id="model"
             type="text"
@@ -68,65 +68,73 @@
           <p class="hint" id="modelHint"></p>
         </div>
 
+        <div class="field">
+          <label for="nativeLanguage">Native language</label>
+          <select id="nativeLanguage"></select>
+          <p class="hint">
+            Reply suggestions provide English + native language versions; choosing English returns English only. Default: Chinese (Simplified).
+          </p>
+        </div>
+
         <div class="actions">
-          <button id="save" class="btn primary" type="button">保存设置</button>
-          <button id="test" class="btn secondary" type="button">测试连接</button>
+          <button id="save" class="btn primary" type="button">Save settings</button>
+          <button id="test" class="btn secondary" type="button">Test connection</button>
           <span id="status" class="status" role="status" aria-live="polite"></span>
         </div>
 
         <pre id="testOutput" class="test-output" hidden></pre>
         <p class="hint">
-          “测试连接”会发送一条示例文本，产生极少量 token 费用。若失败，请检查 Key、模型名或网络/代理。
+          "Test connection" sends a sample text and uses a very small number of tokens. If it fails, check your key, model name, or network/proxy.
         </p>
       </section>
 
       <section class="card">
         <div class="card-head">
-          <h2>写作偏好（可选）</h2>
-          <span class="pill">本地保存</span>
+          <h2>Writing preferences (optional)</h2>
+          <span class="pill">Stored locally</span>
         </div>
         <p class="hint">
-          留空时使用默认提示词。填写后会作为附加要求追加到固定规则后面，不会改变输出格式和核心保留规则；最多 500 字符。
+          Leave blank to use the default prompts. When filled, these are appended as extra requirements to the fixed rules without changing the output format or core preservation rules; up to 500 characters.
         </p>
 
         <div class="field">
-          <label for="translationPreference">翻译附加要求</label>
+          <label for="translationPreference">Translation preferences</label>
           <textarea
             id="translationPreference"
             rows="3"
             maxlength="500"
-            placeholder="例如：更口语一点，少用感叹号"
+            placeholder="e.g., More conversational, fewer exclamation marks"
           ></textarea>
         </div>
 
         <div class="field">
-          <label for="replyPreference">回复建议附加要求</label>
+          <label for="replyPreference">Reply suggestion preferences</label>
           <textarea
             id="replyPreference"
             rows="3"
             maxlength="500"
-            placeholder="例如：语气友好，简短一点，不要太正式"
+            placeholder="e.g., Friendly tone, concise, not too formal"
           ></textarea>
         </div>
       </section>
 
       <section class="card">
-        <h2>怎么用</h2>
+        <h2>How to use</h2>
         <ol class="steps">
-          <li>在 <strong>x.com</strong> 的发帖或回复输入框里用中文（或其他语言）写内容。</li>
-          <li>快速连按 <kbd>空格</kbd> 三次。</li>
-          <li>在输入框附近的预览里检查译文，点“替换输入框”；需要另一种译法时点“换一批”。</li>
-          <li>在回帖输入框里三连空格会读取原帖并给出多条可选回复（3 种风格 × 英文/中文）；有草稿按草稿意图生成，无草稿按原帖生成。</li>
+          <li>Open <strong>x.com</strong> and type in the post or reply composer.</li>
+          <li>Press <kbd>Space</kbd> three times quickly.</li>
+          <li>Review the preview near the composer and click "Replace"; click "Regenerate" for another version.</li>
+          <li>Triple Space in a reply composer reads the original post and offers selectable replies (3 styles × English/native language, default Chinese; English only when native language is English). With a draft it follows the draft intent; with an empty draft it generates from the original post.</li>
         </ol>
         <p class="hint">
-          当前只支持 X 的发帖 / 回复输入框（新版 textarea 和旧版 <code>tweetTextarea_*</code>），不会改动搜索框、私信或邮件。
+          Currently supports only X post/reply composers (new textarea and legacy <code>tweetTextarea_*</code>); search, DMs, and email are not modified.
         </p>
       </section>
 
       <footer class="footer">
         <p>
-          本扩展使用用户自己的模型 API Key（BYOK），开发者服务器不会收到你的输入文本。本扩展与 X Corp. 无关联。
-          使用前请阅读各模型服务商的隐私政策。
+          This extension uses your own model API key (BYOK); the developer's server does not receive your input text. This extension is not affiliated with X Corp.
+          Please review the privacy policies of the model providers you use.
         </p>
       </footer>
     </main>

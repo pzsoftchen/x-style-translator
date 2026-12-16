@@ -37,7 +37,7 @@ test("warnings identify missing mentions, hashtags, URLs and numbers", () => {
 test("emoji count changes produce a warning", () => {
   const result = validateTranslation("出发 🚀🚀", "Let's go 🚀");
   assert.ok(
-    result.warnings.some((warning) => warning.includes("表情符号数量"))
+    result.warnings.some((warning) => warning.includes("Emoji count"))
   );
 });
 
@@ -46,7 +46,7 @@ test("emoji count check can be disabled for generated replies", () => {
     checkEmojiCount: false
   });
   assert.ok(
-    !result.warnings.some((warning) => warning.includes("表情符号数量"))
+    !result.warnings.some((warning) => warning.includes("Emoji count"))
   );
 });
 

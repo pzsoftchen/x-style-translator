@@ -13,6 +13,7 @@ import {
   buildReplySystemPrompt,
   buildReplyUserMessage
 } from "./lib/replies.js";
+import { DEFAULT_NATIVE_LANGUAGE } from "./lib/languages.js";
 
 const REQUEST_TIMEOUT_MS = 45_000;
 const MAX_INPUT_CHARS = 4_000;
@@ -21,6 +22,7 @@ const DEFAULT_SETTINGS = {
   provider: "openai",
   apiKey: "",
   model: "",
+  nativeLanguage: DEFAULT_NATIVE_LANGUAGE,
   translationPreference: "",
   replyPreference: ""
 };
@@ -45,30 +47,30 @@ function httpError(status, detail) {
   if (status === 401 || status === 403) {
     return new TranslateError(
       "invalid_key",
-      "API Key 无效或没有权限，请检查设置。"
+      "Invalid API key or insufficient permissions. Check your settings."
     );
   }
   if (status === 429) {
     return new TranslateError(
       "rate_limited",
-      "请求过于频繁或服务商额度不足，请稍后再试。"
+      "Too many requests or provider quota exceeded. Please try again later."
     );
   }
   if (status === 404) {
     return new TranslateError(
       "provider_error",
-      `模型名称或接口地址不正确，请检查模型设置（HTTP 404）${suffix}`
+      `Incorrect model name or endpoint. Check your model settings (HTTP 404)${suffix}`
     );
   }
   if (status >= 500) {
     return new TranslateError(
       "provider_error",
-      `模型服务暂时不可用（HTTP ${status}），请稍后再试。`
+      `Model provider is temporarily unavailable (HTTP ${status}). Please try again later.`
     );
   }
   return new TranslateError(
     "provider_error",
-    `模型服务返回错误（HTTP ${status}）${suffix}`
+    `Model provider returned an error (HTTP ${status})${suffix}`
   );
 }
 
@@ -78,7 +80,7 @@ async function getProviderConfig() {
   if (!provider) {
     throw new TranslateError(
       "invalid_provider",
-      "服务商配置无效，请在设置里重新选择。"
+      "Invalid provider configuration. Select a provider in settings."
     );
   }
 
@@ -86,7 +88,7 @@ async function getProviderConfig() {
   if (!apiKey) {
     throw new TranslateError(
       "not_configured",
-      "还没有配置 API Key。点击“打开设置”填写后重试。"
+      "No API key is configured. Click \"Open settings\" to add one and try again."
     );
   }
 
@@ -94,6 +96,7 @@ async function getProviderConfig() {
     provider,
     apiKey,
     model: settings.model,
+    nativeLanguage: settings.nativeLanguage || DEFAULT_NATIVE_LANGUAGE,
     translationPreference: settings.translationPreference || "",
     replyPreference: settings.replyPreference || ""
   };
@@ -128,12 +131,12 @@ async function requestChat({
     if (error?.name === "AbortError") {
       throw new TranslateError(
         "timeout",
-        "请求超时，请检查网络后重试。"
+        "Request timed out. Check your network and try again."
       );
     }
     throw new TranslateError(
       "network_error",
-      "网络请求失败，请检查网络、代理或服务商地址。"
+      "Network request failed. Check your network, proxy, or provider URL."
     );
   } finally {
     clearTimeout(timer);
@@ -156,7 +159,7 @@ async function requestChat({
   } catch {
     throw new TranslateError(
       "bad_response",
-      "模型服务返回了无法解析的内容。"
+      "The model provider returned an unreadable response."
     );
   }
 
@@ -171,12 +174,12 @@ async function requestChat({
 async function translateFromSettings(rawText, previousTranslation = "") {
   const input = typeof rawText === "string" ? rawText.trim() : "";
   if (!input) {
-    throw new TranslateError("empty_input", "输入框里还没有可翻译的文字。");
+    throw new TranslateError("empty_input", "There is no text to translate in the composer.");
   }
   if (Array.from(input).length > MAX_INPUT_CHARS) {
     throw new TranslateError(
       "too_long",
-      `内容过长，最多支持 ${MAX_INPUT_CHARS} 字符。`
+      `Content is too long. Maximum ${MAX_INPUT_CHARS} characters.`
     );
   }
 
@@ -191,12 +194,12 @@ async function translateFromSettings(rawText, previousTranslation = "") {
       systemPrompt: buildTranslationSystemPrompt(translationPreference),
       userMessage: buildUserMessage(input, previousTranslation)
     },
-    emptyMessage: "模型没有返回译文，请重试或换一个模型。"
+    emptyMessage: "The model did not return a translation. Try again or choose another model."
   });
 
   const { warnings, charCount } = validateTranslation(input, parsed.text);
   if (parsed.finishReason === "length") {
-    warnings.push("译文可能被截断，建议缩短原文后重试。");
+    warnings.push("The translation may have been truncated. Try shortening the source text.");
   }
 
   return {
@@ -211,14 +214,14 @@ async function translateFromSettings(rawText, previousTranslation = "") {
 async function suggestRepliesFromSettings({ originalPost, draft }) {
   const post = typeof originalPost === "string" ? originalPost.trim() : "";
   if (!post) {
-    throw new TranslateError("empty_post", "没有读取到原帖内容。");
+    throw new TranslateError("empty_post", "Could not read the original post.");
   }
 
   const draftText = typeof draft === "string" ? draft.trim() : "";
   if (Array.from(draftText).length > MAX_INPUT_CHARS) {
     throw new TranslateError(
       "too_long",
-      `内容过长，最多支持 ${MAX_INPUT_CHARS} 字符。`
+      `Content is too long. Maximum ${MAX_INPUT_CHARS} characters.`
     );
   }
 
@@ -228,14 +231,14 @@ async function suggestRepliesFromSettings({ originalPost, draft }) {
       ? postChars.slice(0, MAX_POST_CHARS).join("")
       : post;
 
-  const { provider, apiKey, model, replyPreference } =
+  const { provider, apiKey, model, nativeLanguage, replyPreference } =
     await getProviderConfig();
   const { parsed, model: usedModel } = await requestChat({
     provider,
     apiKey,
     model,
     requestOptions: {
-      systemPrompt: buildReplySystemPrompt(replyPreference),
+      systemPrompt: buildReplySystemPrompt(replyPreference, nativeLanguage),
       userMessage: buildReplyUserMessage({
         originalPost: limitedPost,
         draft: draftText
@@ -243,19 +246,19 @@ async function suggestRepliesFromSettings({ originalPost, draft }) {
       temperature: 0.7,
       maxTokens: 1_600
     },
-    emptyMessage: "模型没有返回可用的回复建议，请重试或换一个模型。"
+    emptyMessage: "The model did not return usable reply suggestions. Try again or choose another model."
   });
 
-  const options = buildReplyOptions(parsed.text, draftText);
+  const options = buildReplyOptions(parsed.text, draftText, nativeLanguage);
   if (!options.length) {
     throw new TranslateError(
       "empty_response",
-      "模型没有返回可用的回复建议，请重试或换一个模型。"
+      "The model did not return usable reply suggestions. Try again or choose another model."
     );
   }
   if (parsed.finishReason === "length") {
     for (const option of options) {
-      option.warnings.push("回复可能被截断，建议重试或换一个模型。");
+      option.warnings.push("Reply may have been truncated. Try again or choose another model.");
     }
   }
 
@@ -266,7 +269,7 @@ async function suggestRepliesFromSettings({ originalPost, draft }) {
   };
 }
 
-function toErrorResponse(error, fallbackMessage = "翻译失败，请稍后重试。") {
+function toErrorResponse(error, fallbackMessage = "Translation failed. Please try again later.") {
   if (error instanceof TranslateError) {
     return { ok: false, error: { code: error.code, message: error.message } };
   }
@@ -295,7 +298,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     }).then(
       (result) => sendResponse({ ok: true, ...result }),
       (error) =>
-        sendResponse(toErrorResponse(error, "生成回复失败，请稍后重试。"))
+        sendResponse(toErrorResponse(error, "Failed to generate replies. Please try again later."))
     );
     return true;
   }

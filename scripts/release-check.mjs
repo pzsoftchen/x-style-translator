@@ -20,6 +20,7 @@ const REQUIRED_FILES = [
   "src/content.js",
   "src/content.css",
   "src/lib/composer.js",
+  "src/lib/languages.js",
   "src/lib/panel-position.js",
   "src/lib/prompt.js",
   "src/lib/providers.js",
