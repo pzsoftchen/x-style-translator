@@ -2,7 +2,7 @@
 
 # X Style Translator (BYOK)
 
-一个只针对 X（Twitter）网页端发帖 / 回复框的 Chrome 扩展 MVP：
+一个开源的 BYOK Chrome 扩展，专注于 X（Twitter）网页端发帖 / 回复框：
 
 - **BYOK**：使用你自己的 OpenAI / DeepSeek / OpenRouter API Key
 - 在 X 输入框里用中文（或其他语言）写内容，**快速连按三次空格**
