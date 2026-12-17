@@ -1,4 +1,9 @@
 import { getProvider } from "./src/lib/providers.js";
+import {
+  DEFAULT_NATIVE_LANGUAGE,
+  NATIVE_LANGUAGES,
+  getNativeLanguage
+} from "./src/lib/languages.js";
 
 const els = {
   provider: document.getElementById("provider"),
@@ -7,6 +12,7 @@ const els = {
   keyLink: document.getElementById("keyLink"),
   model: document.getElementById("model"),
   modelHint: document.getElementById("modelHint"),
+  nativeLanguage: document.getElementById("nativeLanguage"),
   translationPreference: document.getElementById("translationPreference"),
   replyPreference: document.getElementById("replyPreference"),
   save: document.getElementById("save"),
@@ -15,11 +21,12 @@ const els = {
   testOutput: document.getElementById("testOutput")
 };
 
-const TEST_TEXT = "你好！今天天气不错，适合出去走走。";
+const TEST_TEXT = "Bonjour ! Il fait beau aujourd'hui, parfait pour une promenade.";
 const DEFAULTS = {
   provider: "openai",
   apiKey: "",
   model: "",
+  nativeLanguage: DEFAULT_NATIVE_LANGUAGE,
   translationPreference: "",
   replyPreference: ""
 };
@@ -35,14 +42,23 @@ function fillProviderUi(providerId, { resetModel = false } = {}) {
   if (!provider) return null;
 
   els.keyLink.href = provider.keyUrl;
-  els.keyLink.textContent = `获取 ${provider.label} API Key`;
-  els.modelHint.textContent = `默认模型：${provider.defaultModel}。可以改成你账号可用的模型名。`;
+  els.keyLink.textContent = `Get ${provider.label} API Key`;
+  els.modelHint.textContent = `Default model: ${provider.defaultModel}. You can change it to any model available to your account.`;
 
   if (resetModel) {
     els.model.value = provider.defaultModel;
   }
 
   return provider;
+}
+
+function fillNativeLanguageOptions() {
+  for (const language of NATIVE_LANGUAGES) {
+    const option = document.createElement("option");
+    option.value = language.code;
+    option.textContent = language.label;
+    els.nativeLanguage.appendChild(option);
+  }
 }
 
 async function init() {
@@ -56,6 +72,9 @@ async function init() {
 
   const provider = fillProviderUi(providerId);
   els.model.value = settings.model || provider.defaultModel;
+  els.nativeLanguage.value = getNativeLanguage(
+    settings.nativeLanguage
+  ).code;
   els.translationPreference.value = settings.translationPreference || "";
   els.replyPreference.value = settings.replyPreference || "";
   previousProvider = providerId;
@@ -66,27 +85,30 @@ async function saveSettings({ announce = true } = {}) {
   const providerId = els.provider.value;
   const provider = getProvider(providerId);
   if (!provider) {
-    setStatus("服务商无效，请刷新页面。", "error");
+    setStatus("Invalid provider. Refresh the page.", "error");
     return null;
   }
 
   const apiKey = els.apiKey.value.trim();
   const model = els.model.value.trim() || provider.defaultModel;
+  const nativeLanguage = getNativeLanguage(els.nativeLanguage.value).code;
   const translationPreference = els.translationPreference.value.trim();
   const replyPreference = els.replyPreference.value.trim();
   els.model.value = model;
+  els.nativeLanguage.value = nativeLanguage;
 
   await chrome.storage.local.set({
     provider: providerId,
     apiKey,
     model,
+    nativeLanguage,
     translationPreference,
     replyPreference
   });
 
   if (announce) {
     setStatus(
-      apiKey ? "已保存。" : "已保存，但还没有填写 API Key。",
+      apiKey ? "Saved." : "Saved, but no API key is set yet.",
       apiKey ? "success" : "warning"
     );
   }
@@ -95,6 +117,7 @@ async function saveSettings({ announce = true } = {}) {
     providerId,
     apiKey,
     model,
+    nativeLanguage,
     translationPreference,
     replyPreference
   };
@@ -108,9 +131,9 @@ els.provider.addEventListener("change", () => {
   if (nextId !== previousProvider) {
     els.apiKey.value = "";
     els.apiKey.type = "password";
-    els.toggleKey.textContent = "显示";
+    els.toggleKey.textContent = "Show";
     setStatus(
-      "已切换服务商，请填写对应的 API Key（旧 Key 已清空，避免发错服务商）。",
+      "Provider switched. Enter the API key for the new provider (the old key was cleared to avoid sending it to the wrong provider).",
       "warning"
     );
   }
@@ -122,7 +145,7 @@ els.provider.addEventListener("change", () => {
 els.toggleKey.addEventListener("click", () => {
   const showing = els.apiKey.type === "text";
   els.apiKey.type = showing ? "password" : "text";
-  els.toggleKey.textContent = showing ? "显示" : "隐藏";
+  els.toggleKey.textContent = showing ? "Show" : "Hide";
 });
 
 els.save.addEventListener("click", async () => {
@@ -131,7 +154,7 @@ els.save.addEventListener("click", async () => {
     await saveSettings();
     els.testOutput.hidden = true;
   } catch {
-    setStatus("保存失败，请重试。", "error");
+    setStatus("Save failed. Please try again.", "error");
   } finally {
     els.save.disabled = false;
   }
@@ -143,14 +166,14 @@ els.test.addEventListener("click", async () => {
   els.test.disabled = true;
   els.save.disabled = true;
   els.testOutput.hidden = true;
-  setStatus("正在测试连接…", "info");
+  setStatus("Testing connection…", "info");
 
   try {
     const saved = await saveSettings({ announce: false });
     if (!saved) return;
 
     if (!saved.apiKey) {
-      setStatus("请先填写 API Key。", "error");
+      setStatus("Enter an API key first.", "error");
       return;
     }
 
@@ -161,7 +184,7 @@ els.test.addEventListener("click", async () => {
 
     if (!response?.ok) {
       setStatus(
-        response?.error?.message || "测试失败，请检查设置后重试。",
+        response?.error?.message || "Test failed. Check your settings and try again.",
         "error"
       );
       return;
@@ -171,11 +194,11 @@ els.test.addEventListener("click", async () => {
     els.testOutput.textContent = response.text;
     els.testOutput.hidden = false;
     setStatus(
-      `连接成功 · ${provider.label} / ${response.model}`,
+      `Connected · ${provider.label} / ${response.model}`,
       "success"
     );
   } catch {
-    setStatus("测试请求失败，请刷新设置页后重试。", "error");
+    setStatus("Test request failed. Refresh the settings page and try again.", "error");
   } finally {
     els.test.disabled = false;
     els.save.disabled = false;
@@ -190,6 +213,7 @@ for (const input of [els.apiKey, els.model]) {
   });
 }
 
+fillNativeLanguageOptions();
 init().catch(() => {
-  setStatus("读取设置失败，请刷新页面。", "error");
+  setStatus("Failed to load settings. Refresh the page.", "error");
 });

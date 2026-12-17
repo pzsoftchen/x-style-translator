@@ -1,82 +1,86 @@
+English | [简体中文](README.zh.md)
+
 # X Style Translator (BYOK)
 
-一个只针对 X（Twitter）网页端发帖 / 回复框的 Chrome 扩展 MVP：
+A Chrome extension MVP focused on X (Twitter) post and reply composers:
 
-- **BYOK**：使用你自己的 OpenAI / DeepSeek / OpenRouter API Key
-- 在 X 输入框里用中文（或其他语言）写内容，**快速连按三次空格**
-- 扩展生成自然的英文 X 风格文案，先显示预览
-- 回帖时自动读取原帖，生成 6 条可选回复（3 种风格 × 英文/中文；有草稿按草稿意图，无草稿按原帖生成）
-- 检查后点“替换输入框”，直接替换草稿；不会自动发送
-- 密钥只保存在本地 `chrome.storage.local`，不经过开发者服务器
+- **BYOK**: use your own OpenAI / DeepSeek / OpenRouter API key
+- Write in Chinese (or any other language) in an X composer and **press Space three times quickly**
+- Generates natural English X-style copy and shows a preview first
+- In replies, automatically reads the original post and generates selectable reply suggestions (3 styles × English/native language, default Chinese; follows the draft intent when a draft exists, otherwise generates from the original post)
+- Review and click "Replace" to update the draft; it never sends automatically
+- The API key is stored only in local `chrome.storage.local` and is never sent to the developer's server
+- The extension UI is in English; reply suggestions support a configurable native language
 
-当前阶段只支持桌面 Chrome，只支持 X 网页端的发帖 / 回复输入框。移动端暂不在范围内。
+Current scope: desktop Chrome only, and only X post/reply composers. Mobile is out of scope for now.
 
-> 本项目与 X Corp. 无关联。
+> This project is not affiliated with X Corp.
 
-## 安装（开发者模式）
+## Install (Developer mode)
 
-1. 打开 Chrome，进入 `chrome://extensions`
-2. 打开右上角“开发者模式”
-3. 点击“加载已解压的扩展程序”
-4. 选择本项目目录 `x-style-translator`
-5. 安装后会自动打开设置页；若没有，可以点击工具栏中的扩展图标
+1. Open Chrome and go to `chrome://extensions`
+2. Enable **Developer mode** in the top-right corner
+3. Click **Load unpacked**
+4. Select this project directory (`x-style-translator`)
+5. The settings page opens automatically after installation; if not, click the extension icon in the toolbar
 
-安装或更新扩展后，刷新已经打开的 X 标签页，让新的 content script 生效。
+After installing or updating the extension, refresh any open X tabs so the new content script takes effect.
 
-## 配置
+## Configuration
 
-1. 选择服务商：OpenAI / DeepSeek / OpenRouter
-2. 填写对应 API Key
+1. Select a provider: OpenAI / DeepSeek / OpenRouter
+2. Enter the matching API key
    - OpenAI: <https://platform.openai.com/api-keys>
    - DeepSeek: <https://platform.deepseek.com/api_keys>
    - OpenRouter: <https://openrouter.ai/keys>
-3. 确认模型名，默认值：
+3. Confirm the model name and defaults:
    - OpenAI: `gpt-4o-mini`
    - DeepSeek: `deepseek-chat`
    - OpenRouter: `openai/gpt-4o-mini`
-4. 点“测试连接”，会发送一条示例文本并显示翻译结果
-5. 点“保存设置”
-6. （可选）在“写作偏好（可选）”里填写翻译和回复建议的附加要求；留空使用默认提示词，最多 500 字符，只保存在本地
+4. Click **Test connection**; it sends a sample text and displays the translation result
+5. Select your native language (default: Chinese (Simplified)); reply suggestions provide English + native language versions, or English only when English is selected
+6. Click **Save settings**
+7. Optional: fill in the **Writing preferences (optional)** fields for extra translation and reply-suggestion requirements; leave blank for default prompts, max 500 characters, stored locally only
 
-切换服务商时会清空当前 Key 输入框，避免把某个服务商的 Key 发送给另一个服务商。切换后请重新填写对应 Key 并保存。
+Switching providers clears the current key field so a key is not sent to the wrong provider. Re-enter the matching key and save after switching.
 
-## 使用
+## Usage
 
-1. 打开 <https://x.com>，在发帖或回复输入框里输入一段中文（或其他语言）
-2. 快速连按三次空格（约 0.9 秒内）
-3. 输入框附近出现预览卡片，显示英文译文、字符数和可能的警告
-4. 检查后点“替换输入框”，或点“复制”自行处理；需要另一种译法时点“换一批”重新生成
+1. Open <https://x.com> and type Chinese (or another language) into a post or reply composer
+2. Press Space three times quickly (within about 0.9 seconds)
+3. A preview card appears near the composer with the English translation, character count, and possible warnings
+4. Review it and click **Replace**, or click **Copy** to handle it yourself; click **Regenerate** for another translation
 
-如果 X 编辑器不接受自动替换，扩展会尝试复制译文，并提示你手动粘贴。
+If X does not accept automatic replacement, the extension tries to copy the translation and tells you to paste it manually.
 
-在回帖输入框里也可以用同样的三连空格：扩展会读取当前原帖并给出 6 条可选回复（3 种风格，每种风格都提供英文和中文两个版本）。输入框里有草稿时按草稿意图生成多个版本；草稿为空时直接根据原帖生成。点击“使用”才会替换输入框，不会自动发送；可以点“换一批”重新生成。
+Triple Space works in reply composers too: the extension reads the current original post and offers selectable replies (3 styles, each in English and your native language; Chinese by default, English only when English is selected). With a draft it generates versions following the draft intent; with an empty draft it generates from the original post. Only clicking **Use** replaces the composer, and it never sends automatically; click **Regenerate** for another batch.
 
-## 已实现的安全与质量细节
+## Security and quality details
 
-- API Key 只存 `chrome.storage.local`，不写入同步存储，不打印到日志，也不发送到开发者服务器
-- 请求由 MV3 service worker 直接发送给所选模型服务商
-- 回帖建议只从当前页面读取原帖文本，并与草稿一起仅发送给所选模型服务商，不发送到开发者服务器
-- 保留 `@用户名`、`#标签`、URL、数字和 emoji；如果译文疑似丢失这些内容，会显示警告
-- 译文超过 X 普通账号 280 字符限制时给出警告
-- 模型输出会被清洗（去掉代码围栏、常见的“Translation:”前缀）
-- 写作偏好只保存在 `chrome.storage.local`，作为附加要求追加到内置提示词，不改变输出格式和核心保留规则
-- 不会自动发送推文，也不会修改输入框以外的地方
-- 权限最小化：只申请 X 站点、三个模型服务商域名和 `storage`
+- The API key is stored only in `chrome.storage.local`; it is not written to sync storage, logged, or sent to the developer's server
+- Requests are sent directly from the MV3 service worker to the selected model provider
+- Reply suggestions read the original post text from the current page only; it is sent with the draft only to the selected model provider, never to the developer's server
+- Preserves `@mentions`, `#hashtags`, URLs, numbers, and emoji; warnings are shown if the translation appears to lose them
+- Warns when a translation exceeds the standard 280-character X limit
+- Model output is cleaned (code fences and common "Translation:" prefixes are removed)
+- Writing preferences are stored only in `chrome.storage.local` and appended as extra requirements to the built-in prompts without changing the output format or core preservation rules
+- Never sends posts automatically and does not modify anything outside the composer
+- Minimal permissions: only the X sites, the three model provider domains, and `storage`
 
-## 已知限制
+## Known limitations
 
-- 只匹配 X 网页端的发帖/回复输入框（新版 `[data-composer]` 内的 `<textarea>` 和旧版 `tweetTextarea_*` contenteditable）；搜索框、私信、邮件等不支持
-- 回帖建议依赖当前页面 DOM 读取原帖（`article` 或回复弹窗内的 `tweetText` / `div[dir="auto"].whitespace-pre-wrap`）；读不到原帖时会保留翻译流程或提示未找到原帖
-- X 的 DOM 随时可能变化；如果触发失效，需要更新选择器
-- 预览打开期间，如果输入框内容被改动，译文会被丢弃，避免覆盖新内容
-- 模型默认名可能随服务商调整；如果报模型不存在，请在设置里改成账号可用的模型
-- API Key 存在本地存储中，不是加密保险库；能访问该浏览器用户配置的人理论上可以读取，请使用受限 Key
-- 不是所有模型都严格遵守“保留 @、链接”等规则；以预览中的警告为准
-- 目前没有后端、账号或订阅，是纯 BYOK 版本
+- Only matches X post/reply composers (the new `<textarea>` inside `[data-composer]` and the legacy `tweetTextarea_*` contenteditable); search, DMs, and email are not supported
+- Reply suggestions depend on the current page DOM to read the original post (`article`, or `tweetText` / `div[dir="auto"].whitespace-pre-wrap` inside the reply dialog); if the original post cannot be read, the translation flow remains available or a missing-post error is shown
+- X's DOM may change at any time; selectors need updating if triggering stops working
+- If the composer content changes while a preview is open, the translation is discarded to avoid overwriting new content
+- Default model names may change with providers; if a model is not found, change it in settings to one available to your account
+- The API key is stored in local storage, not an encrypted vault; anyone with access to the browser profile could theoretically read it, so use restricted keys
+- Not every model follows preservation rules for @mentions and links strictly; rely on the preview warnings
+- There is currently no backend, account, or subscription; this is a pure BYOK version
 
-## 开发与测试
+## Development and testing
 
-需要 Node.js 24.9+（测试和 DAB 门禁使用）。扩展本身无构建步骤。
+Requires Node.js 24.9+ (used by tests and DAB gates). The extension itself has no build step.
 
 ```bash
 npm test
@@ -84,50 +88,51 @@ npm run check
 npm run release:check
 ```
 
-目录结构：
+Directory layout:
 
 ```text
 x-style-translator/
-├── manifest.json          # MV3 清单
-├── options.html/css/js    # 设置页
+├── manifest.json          # MV3 manifest
+├── options.html/css/js    # Settings page
 ├── src/
-│   ├── background.js      # service worker：读取 Key、调用模型、校验结果
-│   ├── content.js         # X 页面：三连空格、预览、替换输入框
-│   ├── content.css        # 预览卡片样式
+│   ├── background.js      # Service worker: read key, call model, validate result
+│   ├── content.js         # X page: triple Space, preview, replace composer
+│   ├── content.css        # Preview card styles
 │   └── lib/
-│       ├── composer.js    # X 输入框识别、读取与替换
-│       ├── panel-position.js # 预览卡片跟随输入框定位
-│       ├── prompt.js      # X 风格提示词与输出清洗
-│       ├── providers.js   # BYOK 服务商配置与请求构造
-│       ├── replies.js     # 回帖建议提示词与结果解析
-│       └── validate.js    # 保留项与长度检查
-├── tests/                 # Node 单元测试
+│       ├── composer.js    # X composer detection, reading, and replacement
+│       ├── languages.js   # Native language list and lookup
+│       ├── panel-position.js # Position preview panel near the composer
+│       ├── prompt.js      # X-style prompt and output cleanup
+│       ├── providers.js   # BYOK provider configuration and request builder
+│       ├── replies.js     # Reply suggestion prompts and result parsing
+│       └── validate.js    # Preservation and length checks
+├── tests/                 # Node unit tests
 └── icons/
 ```
 
-## 为后续 Freemium 做的准备
+## Preparing for future Freemium
 
-当前代码里已经把“翻译来源”收在 `src/lib/providers.js` 和 `src/background.js`：
+The current code keeps the translation source in `src/lib/providers.js` and `src/background.js`:
 
-- 第一阶段：BYOK，扩展直接调用模型服务商
-- 第二阶段：在 background 里增加 `HostedProvider`，调用你的 `/v1/translate`
-- 第三阶段：加账号、额度、订阅；BYOK 仍然保留，取消订阅后可回退到用户自己的 Key
+- Phase 1: BYOK, the extension calls model providers directly
+- Phase 2: add a `HostedProvider` in background that calls your `/v1/translate`
+- Phase 3: add accounts, quotas, and subscriptions; BYOK remains available and users can fall back to their own key after cancelling
 
-为兼容后续，建议保持：
+To stay compatible with future phases:
 
-- `style` 使用稳定 ID（目前固定在系统提示词中），不要让 UI 直接拼 prompt
-- 响应里保留 `provider`、`model`、`warnings`、`charCount`，后续可加 `quota`
-- 无论 BYOK 还是托管，都只由 service worker 负责模型请求
-- 托管后 API Key 只在服务端，扩展不再接触自己的模型 Key
+- Use stable IDs for `style` (currently fixed in the system prompt); do not build prompts directly in the UI
+- Keep `provider`, `model`, `warnings`, and `charCount` in responses; `quota` can be added later
+- Only the service worker should make model requests, whether BYOK or hosted
+- When hosted, API keys stay on the server and the extension never touches your own model key
 
-## 隐私
+## Privacy
 
-查看 [PRIVACY.md](PRIVACY.md)。当前 BYOK 版本中，开发者不接收用户输入文本；文本由扩展直接发送给用户选择的模型服务商。
+See [PRIVACY.md](PRIVACY.md). In the current BYOK version, the developer does not receive user input text; text is sent directly from the extension to the model provider selected by the user.
 
-## 发布
+## Release
 
-发布前检查、版本号、tag、GitHub Release 和 Chrome Web Store 上传步骤见 [docs/releasing.md](docs/releasing.md)。
+See [docs/releasing.md](docs/releasing.md) for pre-release checks, versioning, tags, GitHub Releases, and Chrome Web Store upload steps.
 
-## 许可
+## License
 
-本项目采用 [MIT License](LICENSE)。
+This project is licensed under the [MIT License](LICENSE).

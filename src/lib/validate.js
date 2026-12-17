@@ -30,8 +30,8 @@ function missingTokens(tokens, translated, caseInsensitive = false) {
 
 function formatMissing(label, missing) {
   const shown = missing.slice(0, 5).join(", ");
-  const more = missing.length > 5 ? ` 等 ${missing.length} 项` : "";
-  return `译文可能丢失或改写了${label}：${shown}${more}`;
+  const more = missing.length > 5 ? ` and ${missing.length - 5} more` : "";
+  return `Translation may have lost or changed ${label}: ${shown}${more}`;
 }
 
 export function validateTranslation(original, translated, options = {}) {
@@ -46,7 +46,7 @@ export function validateTranslation(original, translated, options = {}) {
     true
   );
   if (missingMentions.length) {
-    warnings.push(formatMissing(" @ 用户名", missingMentions));
+    warnings.push(formatMissing("mentions", missingMentions));
   }
 
   const missingHashtags = missingTokens(
@@ -55,31 +55,31 @@ export function validateTranslation(original, translated, options = {}) {
     true
   );
   if (missingHashtags.length) {
-    warnings.push(formatMissing(" # 标签", missingHashtags));
+    warnings.push(formatMissing("hashtags", missingHashtags));
   }
 
   const missingUrls = missingTokens(originalTokens.urls, translated);
   if (missingUrls.length) {
-    warnings.push(formatMissing("链接", missingUrls));
+    warnings.push(formatMissing("URLs", missingUrls));
   }
 
   const missingNumbers = missingTokens(originalTokens.numbers, translated);
   if (missingNumbers.length) {
-    warnings.push(formatMissing("数字", missingNumbers));
+    warnings.push(formatMissing("numbers", missingNumbers));
   }
 
   const originalEmojiCount = (original.match(EMOJI_RE) || []).length;
   const translatedEmojiCount = (translated.match(EMOJI_RE) || []).length;
   if (checkEmojiCount && originalEmojiCount !== translatedEmojiCount) {
     warnings.push(
-      `表情符号数量有变化：原文 ${originalEmojiCount} 个，译文 ${translatedEmojiCount} 个`
+      `Emoji count changed: source ${originalEmojiCount}, translation ${translatedEmojiCount}`
     );
   }
 
   const charCount = Array.from(translated).length;
   if (charCount > X_CHAR_LIMIT) {
     warnings.push(
-      `译文有 ${charCount} 字符，超过 X 普通账号的 ${X_CHAR_LIMIT} 字符限制（Premium 可更长）`
+      `Translation is ${charCount} characters, exceeding X's standard ${X_CHAR_LIMIT}-character limit (Premium allows longer)`
     );
   }
 

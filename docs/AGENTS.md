@@ -18,7 +18,7 @@
 - 决策放在 `.agents/notes/{lifecycle}/{class}/`，包含背景、备选方案、后果和验证方式；遵循 [notes 指南](../.agents/notes/README.md)。
 - 操作流程放在 cookbook；事故复盘放在 postmortem。
 - 根 `AGENTS.md` 只放 agent 规则，不放项目文档细节。
-- README.md 存放面向用户的安装、配置、使用和已知限制；docs/ 不重复这些步骤。
+- README.md 是英文默认版本，README.zh.md 是中文版本，存放面向用户的安装、配置、使用和已知限制；docs/ 不重复这些步骤。
 - PRIVACY.md 存放面向 Chrome Web Store 的英文隐私政策与权限说明。
 - 权限、命令和路径描述以 `manifest.json`、`package.json` 和源码为准。
 
@@ -28,7 +28,7 @@
 - 一段一行，保证 diff 可审阅。
 - 使用指向真实存在文件的相对链接，不链接不存在的示例。
 - 保持标题、列表、表格、代码块和行内代码结构稳定。
-- docs/ 下的项目文档和 README.md 使用中文写作，不生成翻译或配对记录。
+- docs/ 下的项目文档使用中文写作，不生成翻译或配对记录；README.md 使用英文，README.zh.md 使用中文，两版内容保持同步。
 - PRIVACY.md 保持英文，并如实列出扩展权限与数据处理方式。
 
 ## Slop 清单
@@ -42,7 +42,7 @@
 - 推理过程和猜测。
 - 段落墙和重复结论。
 - 强调膨胀：没有增加含义的加粗和感叹号。
-- 把 README.md 中“为后续 Freemium 做的准备”的规划写成已实现能力。
+- 把 README.md / README.zh.md 中“Preparing for future Freemium / 为后续 Freemium 做的准备”的规划写成已实现能力。
 
 ## 验证
 

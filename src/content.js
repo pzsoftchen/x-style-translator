@@ -25,23 +25,23 @@
     root.id = ROOT_ID;
     root.innerHTML = `
       <div class="xst-toast" data-el="toast" data-kind="info" role="status" aria-live="polite" hidden></div>
-      <section class="xst-panel" data-el="panel" role="dialog" aria-label="X 风格译文" hidden>
+      <section class="xst-panel" data-el="panel" role="dialog" aria-label="X Style Translation" hidden>
         <header class="xst-head">
           <div class="xst-head-title">
-            <span data-el="title">X 风格英文</span>
+            <span data-el="title">X Style English</span>
             <span class="xst-badge">BYOK</span>
           </div>
-          <button class="xst-icon-btn" type="button" data-action="close" aria-label="关闭">×</button>
+          <button class="xst-icon-btn" type="button" data-action="close" aria-label="Close">×</button>
         </header>
         <div class="xst-body">
           <div class="xst-loading" data-el="loading" hidden>
             <span class="xst-spinner" aria-hidden="true"></span>
-            <span data-el="loadingText">正在翻译…</span>
+            <span data-el="loadingText">Translating…</span>
           </div>
           <div data-el="content" hidden>
             <div class="xst-translation" data-el="translation"></div>
             <details class="xst-original" data-el="originalWrap" hidden>
-              <summary>查看原文</summary>
+              <summary>View original</summary>
               <div class="xst-original-text" data-el="original"></div>
             </details>
             <div class="xst-warnings" data-el="warnings" hidden></div>
@@ -52,20 +52,20 @@
         <footer class="xst-foot" data-el="resultActions" hidden>
           <span class="xst-count" data-el="count"></span>
           <div class="xst-actions">
-            <button class="xst-btn xst-btn-ghost" type="button" data-action="regenerate-translation">换一批</button>
-            <button class="xst-btn xst-btn-ghost" type="button" data-action="copy">复制</button>
-            <button class="xst-btn xst-btn-primary" type="button" data-action="replace">替换输入框</button>
+            <button class="xst-btn xst-btn-ghost" type="button" data-action="regenerate-translation">Regenerate</button>
+            <button class="xst-btn xst-btn-ghost" type="button" data-action="copy">Copy</button>
+            <button class="xst-btn xst-btn-primary" type="button" data-action="replace">Replace</button>
           </div>
         </footer>
         <footer class="xst-foot" data-el="replyActions" hidden>
           <div class="xst-actions">
-            <button class="xst-btn xst-btn-ghost" type="button" data-action="regenerate-replies">换一批</button>
+            <button class="xst-btn xst-btn-ghost" type="button" data-action="regenerate-replies">Regenerate</button>
           </div>
         </footer>
         <footer class="xst-foot" data-el="errorActions" hidden>
           <div class="xst-actions">
-            <button class="xst-btn xst-btn-ghost" type="button" data-action="close">关闭</button>
-            <button class="xst-btn xst-btn-primary" type="button" data-action="options" data-el="optionsButton" hidden>打开设置</button>
+            <button class="xst-btn xst-btn-ghost" type="button" data-action="close">Close</button>
+            <button class="xst-btn xst-btn-primary" type="button" data-action="options" data-el="optionsButton" hidden>Open settings</button>
           </div>
         </footer>
       </section>
@@ -156,10 +156,10 @@
     if (editor) panelAnchor = editor;
     const { els } = getUi();
     resetPanelBody(els);
-    els.title.textContent = replyMode ? "回复建议" : "X 风格英文";
+    els.title.textContent = replyMode ? "Reply suggestions" : "X Style English";
     els.panel.hidden = false;
     els.loading.hidden = false;
-    els.loadingText.textContent = replyMode ? "正在生成回复…" : "正在翻译…";
+    els.loadingText.textContent = replyMode ? "Generating replies…" : "Translating…";
     positionPanel();
   }
 
@@ -175,8 +175,8 @@
       const style = document.createElement("span");
       style.className = "xst-reply-style";
       style.textContent = option.language
-        ? `${option.style || "回复"} · ${option.language}`
-        : option.style || "回复";
+        ? `${option.style || "Reply"} · ${option.language}`
+        : option.style || "Reply";
       head.appendChild(style);
       card.appendChild(head);
 
@@ -199,21 +199,21 @@
 
       const count = document.createElement("span");
       count.className = "xst-count";
-      count.textContent = `${option.charCount} 字符`;
+      count.textContent = `${option.charCount} chars`;
 
       const copyButton = document.createElement("button");
       copyButton.type = "button";
       copyButton.className = "xst-btn xst-btn-ghost";
       copyButton.dataset.action = "copy-reply";
       copyButton.dataset.index = String(index);
-      copyButton.textContent = "复制";
+      copyButton.textContent = "Copy";
 
       const useButton = document.createElement("button");
       useButton.type = "button";
       useButton.className = "xst-btn xst-btn-primary";
       useButton.dataset.action = "use-reply";
       useButton.dataset.index = String(index);
-      useButton.textContent = "使用";
+      useButton.textContent = "Use";
 
       meta.append(count, copyButton, useButton);
       card.appendChild(meta);
@@ -224,7 +224,7 @@
   function showReplyOptionsState(options) {
     const { els } = getUi();
     resetPanelBody(els);
-    els.title.textContent = "回复建议";
+    els.title.textContent = "Reply suggestions";
     els.panel.hidden = false;
     els.replyOptions.hidden = false;
     els.replyActions.hidden = false;
@@ -236,7 +236,7 @@
     const { els } = getUi();
     resetPanelBody(els);
 
-    els.title.textContent = "X 风格英文";
+    els.title.textContent = "X Style English";
     els.panel.hidden = false;
     els.content.hidden = false;
     els.resultActions.hidden = false;
@@ -248,7 +248,7 @@
 
     els.warnings.hidden = !warnings.length;
     els.warnings.textContent = warnings.map((warning) => `• ${warning}`).join("\n");
-    els.count.textContent = `${charCount} 字符`;
+    els.count.textContent = `${charCount} chars`;
     positionPanel();
   }
 
@@ -257,10 +257,10 @@
     resetPanelBody(els);
 
     els.title.textContent = offerOptions
-      ? "需要配置"
+      ? "Setup required"
       : replyMode
-        ? "生成回复失败"
-        : "翻译失败";
+        ? "Reply generation failed"
+        : "Translation failed";
     els.panel.hidden = false;
     els.message.hidden = false;
     els.message.textContent = message;
@@ -323,7 +323,7 @@
     { previousTranslation = "" } = {}
   ) {
     if (pending) {
-      showToast("正在翻译或预览中，请先处理当前卡片。");
+      showToast("Still translating or previewing. Handle the current card first.");
       return;
     }
 
@@ -331,7 +331,7 @@
     const replyMode = Boolean(replyContext && replyContext.text);
     if (!replyMode && !original) return;
     if (Array.from(original).length > MAX_INPUT_CHARS) {
-      showToast(`内容过长，最多支持 ${MAX_INPUT_CHARS} 字符。`, "error");
+      showToast(`Content is too long. Maximum ${MAX_INPUT_CHARS} characters.`, "error");
       return;
     }
 
@@ -366,7 +366,7 @@
     } catch {
       if (!pending || pending.id !== id) return;
       pending = null;
-      showErrorState("扩展连接失败，请刷新 X 页面后重试。", { replyMode });
+      showErrorState("Extension connection failed. Refresh the X page and try again.", { replyMode });
       return;
     }
 
@@ -383,8 +383,8 @@
       showErrorState(
         error.message ||
           (replyMode
-            ? "生成回复失败，请稍后重试。"
-            : "翻译失败，请稍后重试。"),
+            ? "Failed to generate replies. Please try again later."
+            : "Translation failed. Please try again later."),
         { offerOptions, replyMode }
       );
       return;
@@ -392,7 +392,7 @@
 
     if (!editor.isConnected) {
       pending = null;
-      showErrorState("输入框已关闭，内容未应用。", { replyMode });
+      showErrorState("The composer closed. The result was not applied.", { replyMode });
       return;
     }
 
@@ -401,7 +401,7 @@
       normalizeForCompare(original)
     ) {
       pending = null;
-      showErrorState("输入框内容已变化，结果未应用。请重新触发翻译。", {
+      showErrorState("Composer content changed. The result was not applied. Trigger again.", {
         replyMode
       });
       return;
@@ -411,7 +411,7 @@
       const options = Array.isArray(response.options) ? response.options : [];
       if (!options.length) {
         pending = null;
-        showErrorState("模型没有返回可用的回复建议，请重试或换一个模型。", {
+        showErrorState("The model did not return usable reply suggestions. Try again or choose another model.", {
           replyMode: true
         });
         return;
@@ -466,7 +466,7 @@
       try {
         await chrome.runtime.sendMessage({ type: "OPEN_OPTIONS" });
       } catch {
-        showToast("无法打开设置页，请点击浏览器工具栏中的扩展图标。", "error");
+        showToast("Could not open settings. Click the extension icon in the browser toolbar.", "error");
       }
       return;
     }
@@ -475,7 +475,7 @@
       if (!pending?.editor || !pending?.translated) return;
       const { editor, translated } = pending;
       if (!readEditor(editor).trim()) {
-        showToast("输入框里还没有可翻译的文字。", "error");
+        showToast("There is no text to translate in the composer.", "error");
         return;
       }
       pending = null;
@@ -489,7 +489,7 @@
       if (!option?.text) return;
       const copied = await copyText(option.text);
       showToast(
-        copied ? "已复制该回复。" : "复制失败，请手动选中回复复制。",
+        copied ? "Copied reply." : "Copy failed. Select the reply and copy it manually.",
         copied ? "success" : "error"
       );
       return;
@@ -505,13 +505,13 @@
 
       if (replaced) {
         closePanel();
-        showToast("已替换为英文，发送前记得再检查一下。", "success");
+        showToast("Replaced. Review it before posting.", "success");
       } else {
         const copied = await copyText(option.text);
         showToast(
           copied
-            ? "自动替换失败，已复制该回复，请手动粘贴。"
-            : "自动替换失败，请手动复制回复。",
+            ? "Auto-replace failed. Reply copied. Paste it manually."
+            : "Auto-replace failed. Copy the reply manually.",
           "error"
         );
       }
@@ -522,7 +522,7 @@
       if (pending?.translated) {
         const copied = await copyText(pending.translated);
         showToast(
-          copied ? "已复制译文。" : "复制失败，请手动选中译文复制。",
+          copied ? "Copied translation." : "Copy failed. Select the translation and copy it manually.",
           copied ? "success" : "error"
         );
       }
@@ -537,13 +537,13 @@
 
       if (replaced) {
         closePanel();
-        showToast("已替换为英文，发送前记得再检查一下。", "success");
+        showToast("Replaced. Review it before posting.", "success");
       } else {
         const copied = await copyText(translated);
         showToast(
           copied
-            ? "自动替换失败，已复制译文，请手动粘贴替换。"
-            : "自动替换失败，请手动复制译文。",
+            ? "Auto-replace failed. Translation copied. Paste it manually."
+            : "Auto-replace failed. Copy the translation manually.",
           "error"
         );
       }

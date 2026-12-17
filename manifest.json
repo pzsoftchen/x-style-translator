@@ -28,7 +28,7 @@
     "open_in_tab": true
   },
   "action": {
-    "default_title": "X Style Translator 设置",
+    "default_title": "X Style Translator Settings",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",

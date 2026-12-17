@@ -31,6 +31,38 @@ test("buildReplySystemPrompt keeps defaults or appends user preferences", () => 
   assert.match(prompt, /<user_preferences>\n语气友好一点\n<\/user_preferences>/);
 });
 
+test("reply prompt adapts to configured native language", () => {
+  const japanese = buildReplySystemPrompt("", "ja");
+  assert.match(japanese, /English and Japanese/i);
+  assert.match(japanese, /"lang":"native"/);
+  assert.doesNotMatch(japanese, /Simplified Chinese/i);
+
+  const english = buildReplySystemPrompt("", "en");
+  assert.match(english, /exactly 3 reply options/i);
+  assert.match(english, /"lang":"en"/);
+  assert.doesNotMatch(english, /"lang":"native"/);
+});
+
+test("parseReplySuggestions maps native language labels", () => {
+  const raw = JSON.stringify([
+    { style: "natural", lang: "en", text: "Hi" },
+    { style: "natural", lang: "native", text: "やあ" },
+    { style: "concise", lang: "ja", text: "こんにちは" }
+  ]);
+  assert.deepEqual(parseReplySuggestions(raw, "ja"), [
+    { style: "Natural", language: "English", text: "Hi" },
+    { style: "Natural", language: "Japanese", text: "やあ" },
+    { style: "Concise", language: "Japanese", text: "こんにちは" }
+  ]);
+
+  const options = buildReplyOptions(
+    JSON.stringify([{ style: "natural", lang: "native", text: "こんにちは" }]),
+    "",
+    "ja"
+  );
+  assert.equal(options[0].language, "Japanese");
+});
+
 test("reply prompt requires direct bilingual replies to the original post", () => {
   assert.match(REPLY_SYSTEM_PROMPT, /directly respond/i);
   assert.match(REPLY_SYSTEM_PROMPT, /do not (?:copy|rewrite|repeat|paraphrase)/i);
@@ -53,12 +85,12 @@ test("parseReplySuggestions parses a JSON array and keeps at most six", () => {
     { style: "natural", lang: "en", text: "Extra" }
   ]);
   assert.deepEqual(parseReplySuggestions(raw), [
-    { style: "自然", language: "英文", text: "Natural EN" },
-    { style: "自然", language: "中文", text: "自然中文" },
-    { style: "简洁", language: "英文", text: "Concise EN" },
-    { style: "简洁", language: "中文", text: "简洁中文" },
-    { style: "有互动感", language: "英文", text: "Playful EN" },
-    { style: "有互动感", language: "中文", text: "互动中文" }
+    { style: "Natural", language: "English", text: "Natural EN" },
+    { style: "Natural", language: "Chinese", text: "自然中文" },
+    { style: "Concise", language: "English", text: "Concise EN" },
+    { style: "Concise", language: "Chinese", text: "简洁中文" },
+    { style: "Playful", language: "English", text: "Playful EN" },
+    { style: "Playful", language: "Chinese", text: "互动中文" }
   ]);
 });
 
@@ -71,8 +103,8 @@ test("parseReplySuggestions strips a code fence and maps style objects", () => {
     ]) +
     "\n```";
   assert.deepEqual(parseReplySuggestions(raw), [
-    { style: "自然", language: "英文", text: "First" },
-    { style: "简洁", language: "中文", text: "第二" }
+    { style: "Natural", language: "English", text: "First" },
+    { style: "Concise", language: "Chinese", text: "第二" }
   ]);
 });
 
@@ -80,12 +112,12 @@ test("parseReplySuggestions falls back to a numbered list", () => {
   const raw =
     "1. First EN\n2. 第一条中文\n3. Second EN\n4. 第二条中文\n5. Third EN\n6. 第三条中文";
   assert.deepEqual(parseReplySuggestions(raw), [
-    { style: "自然", language: "英文", text: "First EN" },
-    { style: "自然", language: "中文", text: "第一条中文" },
-    { style: "简洁", language: "英文", text: "Second EN" },
-    { style: "简洁", language: "中文", text: "第二条中文" },
-    { style: "有互动感", language: "英文", text: "Third EN" },
-    { style: "有互动感", language: "中文", text: "第三条中文" }
+    { style: "Natural", language: "English", text: "First EN" },
+    { style: "Natural", language: "Chinese", text: "第一条中文" },
+    { style: "Concise", language: "English", text: "Second EN" },
+    { style: "Concise", language: "Chinese", text: "第二条中文" },
+    { style: "Playful", language: "English", text: "Third EN" },
+    { style: "Playful", language: "Chinese", text: "第三条中文" }
   ]);
 });
 
@@ -102,8 +134,8 @@ test("buildReplyOptions validates draft tokens and counts characters", () => {
   ]);
   const options = buildReplyOptions(raw, "谢谢 @alice 的 100 个建议");
   assert.equal(options.length, 3);
-  assert.equal(options[0].style, "自然");
-  assert.equal(options[0].language, "英文");
+  assert.equal(options[0].style, "Natural");
+  assert.equal(options[0].language, "English");
   assert.equal(options[0].charCount, Array.from(options[0].text).length);
   assert.deepEqual(options[0].warnings, []);
   assert.ok(
