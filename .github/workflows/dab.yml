@@ -23,10 +23,13 @@ jobs:
           node-version: '24'
 
       - name: Normalize DAB projection
-        run: npx --yes @saydone/dab@0.2.3 normalize
+        run: npx --yes @saydone/dab@0.2.4 normalize
 
       - name: Check generated files are current
         run: git diff --exit-code
+
+      - name: Verify Agent Notes
+        run: npx --yes @saydone/dab@0.2.4 notes verify --json
 
       - name: Run DAB gates
         run: node scripts/dab-check.mjs --strict

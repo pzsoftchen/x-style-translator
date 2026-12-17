@@ -18,14 +18,15 @@
    npm test
    npm run check
    npm run release:check
+   npx --yes @saydone/dab@0.2.4 notes verify --json
    node scripts/dab-check.mjs --strict
    ```
 
 3. 在 Chrome 开发者模式重新加载扩展并刷新 X 页面，完成手工冒烟：
 
-   - 发帖框输入中文，三连空格出现译文，替换输入框和复制正常。
-   - 回帖弹窗输入草稿和空草稿都能触发回复建议，风格标签、换一批和使用按钮正常。
-   - 设置页保存、测试连接正常，写作偏好保存后重新打开页面仍然存在。
+   - 发帖框输入中文或其他语言，三连空格出现英文译文，替换、复制和换一批正常。
+   - 回帖弹窗输入草稿和空草稿都能触发回复建议，风格/语言标签（如 Natural · English、Natural · Japanese）、换一批和使用按钮正常。
+   - 设置页英文界面正常，保存和测试连接正常，切换母语和写作偏好后重新打开页面仍然存在。
    - 全程不会自动发送推文或回复。
 
 4. 确认 `PRIVACY.md` 的联系方式和数据说明与当前行为一致，权限与 `manifest.json` 一致。
@@ -50,7 +51,7 @@ git push origin vX.Y.Z
 
 推送 `v*` tag 后，`.github/workflows/release.yml` 会：
 
-- 运行 DAB normalize、`node scripts/dab-check.mjs --strict` 和 `npm run release:check`。
+- 运行 DAB normalize、`npx --yes @saydone/dab@0.2.4 notes verify --json`、`node scripts/dab-check.mjs --strict` 和 `npm run release:check`。
 - 校验 tag 名称 `vX.Y.Z` 与 `manifest.json` 的 `version` 一致。
 - 通过 `node scripts/release-check.mjs --package` 按固定文件列表打包 `x-style-translator-vX.Y.Z.zip`（`manifest.json`、`icons/`、`src/`、`options.html`、`options.css`、`options.js`、`PRIVACY.md`、`LICENSE` 的必需文件）。
 - 上传 GitHub Actions artifact，并由独立 publish job 用 `gh release create` 创建 GitHub Release；publish job 只执行不持久化凭据的 checkout 以提供仓库上下文，不运行仓库脚本。
@@ -67,7 +68,7 @@ git push origin vX.Y.Z
 
 - 打开 Chrome Web Store Developer Dashboard，上传新版本 zip，填写商店资料、权限说明和隐私政策链接，提交审核。
 - Chrome Web Store 发布凭据不放入 CI，上传保持手动。
-- 提交时提供 `PRIVACY.md` 的公开可访问链接，并确认单一用途、`storage` 权限、X 站点和三家模型服务商域名权限的说明与 `manifest.json`、`PRIVACY.md` 一致。
+- 提交时提供 `PRIVACY.md` 的公开可访问链接（当前可用：`https://github.com/pzsoftchen/x-style-translator/blob/main/PRIVACY.md`），并确认单一用途、`storage` 权限、X 站点和三家模型服务商域名权限的说明与 `manifest.json`、`PRIVACY.md` 一致。
 
 ## 发布后
 

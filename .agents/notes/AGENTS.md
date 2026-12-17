@@ -1,5 +1,5 @@
 # AGENTS.md — Agent 决策记录
-<!-- dab-note-guide: .agents/notes/AGENTS.md@0.2.3 sha256=7671381751db8823f9fb319d8c2b55e69d405232ab1c9abd5e32205b363b4c2a -->
+<!-- dab-note-guide: .agents/notes/AGENTS.md@0.2.4 sha256=7671381751db8823f9fb319d8c2b55e69d405232ab1c9abd5e32205b363b4c2a -->
 
 Agent 决策记录保存长期有效的决策和提案。遵循 [README.md](README.md)。
 
