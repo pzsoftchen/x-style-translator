@@ -38,3 +38,28 @@ export function getNativeLanguage(code) {
     (language) => language.code === DEFAULT_NATIVE_LANGUAGE
   );
 }
+
+export function normalizeLanguageCode(code) {
+  return String(code || "")
+    .trim()
+    .toLowerCase()
+    .split(/[-_]/)[0];
+}
+
+export function detectedLanguageMatchesNative(detection, nativeLanguage) {
+  const native = getNativeLanguage(nativeLanguage);
+  const languages = Array.isArray(detection?.languages)
+    ? detection.languages
+    : [];
+  if (!languages.length) return false;
+
+  let top = null;
+  for (const item of languages) {
+    const percentage = Number(item?.percentage) || 0;
+    if (!top || percentage > (Number(top.percentage) || 0)) {
+      top = item;
+    }
+  }
+  if (!top) return false;
+  return normalizeLanguageCode(top.language) === native.code;
+}

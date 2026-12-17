@@ -6,29 +6,32 @@ import {
   getNativeLanguage
 } from "./languages.js";
 
-function buildReplyBasePrompt(nativeLanguage) {
-  const native = getNativeLanguage(nativeLanguage);
-  const bilingual = native.code !== "en";
+function buildReplyBasePrompt(language) {
+  const target = getNativeLanguage(language);
+  const isEnglish = target.code === "en";
+  const langKey = isEnglish ? "en" : "native";
+  const targetName = target.promptName;
 
-  const languageRules = bilingual
-    ? `- Produce exactly 6 reply options: 3 styles (natural, concise, playful), each in both English and ${native.promptName}.
-- For each style, write one natural English reply and one natural ${native.promptName} reply with the same meaning and intent. The ${native.promptName} version must read like a native ${native.promptName} X reply, not a literal translation.`
-    : `- Produce exactly 3 reply options: 3 styles (natural, concise, playful) in English.`;
+  const languageRule = isEnglish
+    ? `- Produce exactly 3 reply options in natural English: one each for styles natural, concise, and playful.
+- Write every reply directly in conversational English as a native English X user would type on X; do not translate from another language.`
+    : `- Produce exactly 3 reply options in ${targetName}: one each for styles natural, concise, and playful.
+- Write every reply directly in ${targetName} as a native ${targetName} speaker would type on X. Do not write in English first or translate from English or another language.`;
 
-  const example = bilingual
-    ? `- Example: if the original post says "Thanks everyone for following me!", a good reply is "Congrats on the new followers!" or its natural ${native.promptName} equivalent, rather than repeating the author's gratitude as your own.`
-    : `- Example: if the original post says "Thanks everyone for following me!", a good reply is "Congrats on the new followers!" rather than repeating the author's gratitude as your own.`;
+  const example = isEnglish
+    ? `- Example: if the original post says "Thanks everyone for following me!", a good reply is "Congrats on the new followers!" rather than repeating the author's gratitude as your own.`
+    : target.code === "zh"
+      ? `- Example: if the original post says "Thanks everyone for following me!", a good reply is "恭喜涨粉！" rather than repeating the author's gratitude as your own.`
+      : `- Example: if the original post says "Thanks everyone for following me!", write a brief natural ${targetName} reply instead of repeating the author's gratitude as your own.`;
 
-  const outputRule = bilingual
-    ? `- Return only a JSON array of 6 objects in this order, each with keys "style", "lang", and "text": [{"style":"natural","lang":"en","text":"..."},{"style":"natural","lang":"native","text":"..."},{"style":"concise","lang":"en","text":"..."},{"style":"concise","lang":"native","text":"..."},{"style":"playful","lang":"en","text":"..."},{"style":"playful","lang":"native","text":"..."}].
-- The style values must be exactly "natural", "concise", and "playful"; lang values must be "en" and "native" in the order shown.`
-    : `- Return only a JSON array of 3 objects in this order, each with keys "style", "lang", and "text": [{"style":"natural","lang":"en","text":"..."},{"style":"concise","lang":"en","text":"..."},{"style":"playful","lang":"en","text":"..."}].
-- The style values must be exactly "natural", "concise", and "playful"; lang values must be "en".`;
+  const nativeStyleRule = isEnglish
+    ? `- Write like a native English X user, not an AI assistant or consultant; avoid canned phrasing and forced parallel structure.`
+    : target.code === "zh"
+      ? `- The replies must sound like a native Chinese X user, not translationese; never mirror English sentence structure or translate phrases word-for-word. Avoid stock phrases like "说实话", "说到底", "不得不说", "这真不算什么亮点", or "不是加分项" unless the user's draft uses them.`
+      : `- The replies must sound like a native ${targetName} X user, not translationese; never mirror another language's sentence structure or translate phrases word-for-word.`;
 
-  const nativeStyleRule =
-    native.code === "zh"
-      ? `- The ${native.promptName} replies must sound like a native Chinese X user, not translationese; avoid canned phrases and forced parallel structure. For Chinese, avoid stock phrases like "说实话", "说到底", "不得不说", "这真不算什么亮点", or "不是加分项" unless the user's draft uses them.`
-      : `- The ${native.promptName} replies must sound like a native ${native.promptName} X user, not translationese; avoid canned phrases and forced parallel structure.`;
+  const outputRule = `- Return only a JSON array of 3 objects in this order, each with keys "style", "lang", and "text": [{"style":"natural","lang":"${langKey}","text":"..."},{"style":"concise","lang":"${langKey}","text":"..."},{"style":"playful","lang":"${langKey}","text":"..."}].
+- The style values must be exactly "natural", "concise", and "playful"; lang values must be "${langKey}".`;
 
   return `You write natural, native-sounding replies on X (Twitter) as a real person responding to someone else's post.
 
@@ -48,8 +51,8 @@ Rules:
 - If the post is sarcastic, ironic, or critical, do not reply as if the author sincerely supports the criticized behavior; either align with the author's stance or disagree explicitly.
 - Do not invert who is being criticized. Do not invent facts, motives, technical details, or interview context that are not in the post (for example, do not mention setup/configuration, tooling, or scoring unless the post raises them).
 - Do not copy, rewrite, summarize, or paraphrase the original post as the reply. Do not speak as the original author or claim their experiences as the user's own.
-${languageRules}
-- If a draft is present, preserve its core meaning, stance, and tone in every language version while still responding to the original post.
+${languageRule}
+- If a draft is present, preserve its core meaning, stance, and tone while still responding to the original post.
 - If there is no draft, or the draft has no clear reply intent (for example, it is only a language name like "Chinese"), ignore the draft and write replies that directly respond to the original post.
 ${example}
 - Sound like a real X user, not an AI assistant or consultant:
@@ -69,9 +72,9 @@ export const REPLY_SYSTEM_PROMPT = buildReplyBasePrompt(DEFAULT_NATIVE_LANGUAGE)
 
 export function buildReplySystemPrompt(
   preference,
-  nativeLanguage = DEFAULT_NATIVE_LANGUAGE
+  language = DEFAULT_NATIVE_LANGUAGE
 ) {
-  return withUserPreferences(buildReplyBasePrompt(nativeLanguage), preference);
+  return withUserPreferences(buildReplyBasePrompt(language), preference);
 }
 
 export function buildReplyUserMessage({ originalPost, draft }) {
@@ -199,13 +202,60 @@ export function parseReplySuggestions(
   return items.filter(Boolean).slice(0, 6);
 }
 
-export function buildReplyOptions(
-  raw,
-  draft = "",
-  nativeLanguage = DEFAULT_NATIVE_LANGUAGE
+const REPLY_STYLE_ORDER = ["Natural", "Concise", "Playful"];
+
+export function combineReplySuggestions(
+  englishSuggestions,
+  nativeSuggestions,
+  { nativeFirst = false } = {}
 ) {
+  const english = Array.isArray(englishSuggestions) ? englishSuggestions : [];
+  const native = Array.isArray(nativeSuggestions) ? nativeSuggestions : [];
+  const result = [];
+  const usedEnglish = new Set();
+  const usedNative = new Set();
+
+  for (const style of REPLY_STYLE_ORDER) {
+    const englishIndex = english.findIndex(
+      (item, index) => !usedEnglish.has(index) && item.style === style
+    );
+    const nativeIndex = native.findIndex(
+      (item, index) => !usedNative.has(index) && item.style === style
+    );
+    const pushEnglish = () => {
+      if (englishIndex !== -1) {
+        result.push(english[englishIndex]);
+        usedEnglish.add(englishIndex);
+      }
+    };
+    const pushNative = () => {
+      if (nativeIndex !== -1) {
+        result.push(native[nativeIndex]);
+        usedNative.add(nativeIndex);
+      }
+    };
+    if (nativeFirst) {
+      pushNative();
+      pushEnglish();
+    } else {
+      pushEnglish();
+      pushNative();
+    }
+  }
+
+  const remainingEnglish = english.filter((_, index) => !usedEnglish.has(index));
+  const remainingNative = native.filter((_, index) => !usedNative.has(index));
+  for (let index = 0; index < Math.max(remainingEnglish.length, remainingNative.length); index += 1) {
+    if (remainingEnglish[index]) result.push(remainingEnglish[index]);
+    if (remainingNative[index]) result.push(remainingNative[index]);
+  }
+
+  return result.slice(0, 6);
+}
+
+export function buildReplyOptionsFromSuggestions(suggestions, draft = "") {
   const draftText = typeof draft === "string" ? draft.trim() : "";
-  return parseReplySuggestions(raw, nativeLanguage).map(
+  return (Array.isArray(suggestions) ? suggestions : []).map(
     ({ style, language, text }) => {
       if (draftText) {
         const { warnings, charCount } = validateTranslation(draftText, text, {
@@ -223,5 +273,16 @@ export function buildReplyOptions(
       }
       return { style, language, text, warnings, charCount };
     }
+  );
+}
+
+export function buildReplyOptions(
+  raw,
+  draft = "",
+  nativeLanguage = DEFAULT_NATIVE_LANGUAGE
+) {
+  return buildReplyOptionsFromSuggestions(
+    parseReplySuggestions(raw, nativeLanguage),
+    draft
   );
 }

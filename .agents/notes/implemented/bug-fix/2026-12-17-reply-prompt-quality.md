@@ -31,3 +31,4 @@ Status: implemented
 - `tests/replies.test.js` 新增对静默分析、实际观点、反讽、引用观点、不编造细节、AI 套话约束、中文母语语气和整帖结论规则的提示词断言。
 - `npm test`：73 passed，0 failed。
 - `npm run check`：exit 0。
+- 后续将中英文候选改为两个并行独立请求生成，见 [回帖建议中英文独立并行生成](../architecture/2026-12-17-independent-reply-generation.md)。

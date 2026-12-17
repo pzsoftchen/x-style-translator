@@ -4,8 +4,10 @@ import assert from "node:assert/strict";
 import {
   REPLY_SYSTEM_PROMPT,
   buildReplyOptions,
+  buildReplyOptionsFromSuggestions,
   buildReplySystemPrompt,
   buildReplyUserMessage,
+  combineReplySuggestions,
   parseReplySuggestions
 } from "../src/lib/replies.js";
 
@@ -31,15 +33,19 @@ test("buildReplySystemPrompt keeps defaults or appends user preferences", () => 
   assert.match(prompt, /<user_preferences>\n语气友好一点\n<\/user_preferences>/);
 });
 
-test("reply prompt adapts to configured native language", () => {
+test("reply prompt targets one language and produces three options", () => {
   const japanese = buildReplySystemPrompt("", "ja");
-  assert.match(japanese, /English and Japanese/i);
+  assert.match(japanese, /exactly 3 reply options/i);
+  assert.match(japanese, /Japanese/i);
   assert.match(japanese, /"lang":"native"/);
+  assert.match(japanese, /do not write in English first/i);
   assert.doesNotMatch(japanese, /Simplified Chinese/i);
+  assert.doesNotMatch(japanese, /"lang":"en"/);
 
   const english = buildReplySystemPrompt("", "en");
   assert.match(english, /exactly 3 reply options/i);
   assert.match(english, /"lang":"en"/);
+  assert.match(english, /natural English/i);
   assert.doesNotMatch(english, /"lang":"native"/);
 });
 
@@ -63,15 +69,18 @@ test("parseReplySuggestions maps native language labels", () => {
   assert.equal(options[0].language, "Japanese");
 });
 
-test("reply prompt requires direct bilingual replies to the original post", () => {
-  assert.match(REPLY_SYSTEM_PROMPT, /directly respond/i);
-  assert.match(REPLY_SYSTEM_PROMPT, /do not (?:copy|rewrite|repeat|paraphrase)/i);
-  assert.match(REPLY_SYSTEM_PROMPT, /English/i);
+test("reply prompt requires direct natural replies to the original post", () => {
+  const english = buildReplySystemPrompt("", "en");
+  assert.match(english, /directly respond/i);
+  assert.match(english, /do not (?:copy|rewrite|repeat|paraphrase)/i);
+  assert.match(english, /natural English/i);
+  assert.match(english, /exactly 3 reply options/i);
+  assert.doesNotMatch(english, /same language as the original post/i);
+  assert.match(english, /original author/i);
+  assert.match(english, /language name/i);
+
   assert.match(REPLY_SYSTEM_PROMPT, /Simplified Chinese/i);
-  assert.match(REPLY_SYSTEM_PROMPT, /6 reply options/i);
-  assert.doesNotMatch(REPLY_SYSTEM_PROMPT, /same language as the original post/i);
-  assert.match(REPLY_SYSTEM_PROMPT, /original author/i);
-  assert.match(REPLY_SYSTEM_PROMPT, /language name/i);
+  assert.match(REPLY_SYSTEM_PROMPT, /"lang":"native"/);
 });
 
 test("reply prompt analyzes post stance and avoids generic AI phrasing", () => {
@@ -84,6 +93,94 @@ test("reply prompt analyzes post stance and avoids generic AI phrasing", () => {
   assert.match(REPLY_SYSTEM_PROMPT, /native Chinese X user/i);
   assert.match(REPLY_SYSTEM_PROMPT, /whole post/i);
   assert.match(REPLY_SYSTEM_PROMPT, /conclusion/i);
+  assert.match(REPLY_SYSTEM_PROMPT, /do not write in English first/i);
+});
+
+test("combineReplySuggestions puts native options first when nativeFirst is set", () => {
+  const english = parseReplySuggestions(
+    JSON.stringify([
+      { style: "natural", lang: "en", text: "Natural EN" },
+      { style: "concise", lang: "en", text: "Concise EN" },
+      { style: "playful", lang: "en", text: "Play EN" }
+    ]),
+    "en"
+  );
+  const native = parseReplySuggestions(
+    JSON.stringify([
+      { style: "natural", lang: "native", text: "自然母语" },
+      { style: "concise", lang: "native", text: "简洁母语" },
+      { style: "playful", lang: "native", text: "互动母语" }
+    ]),
+    "ja"
+  );
+  assert.deepEqual(
+    combineReplySuggestions(english, native, { nativeFirst: true }).map(
+      (item) => `${item.style}:${item.language}`
+    ),
+    [
+      "Natural:Japanese",
+      "Natural:English",
+      "Concise:Japanese",
+      "Concise:English",
+      "Playful:Japanese",
+      "Playful:English"
+    ]
+  );
+});
+
+test("combineReplySuggestions interleaves English and native options by style", () => {
+  const english = parseReplySuggestions(
+    JSON.stringify([
+      { style: "playful", lang: "en", text: "Play EN" },
+      { style: "natural", lang: "en", text: "Natural EN" },
+      { style: "concise", lang: "en", text: "Concise EN" }
+    ]),
+    "en"
+  );
+  const native = parseReplySuggestions(
+    JSON.stringify([
+      { style: "natural", lang: "native", text: "自然中文" },
+      { style: "playful", lang: "native", text: "互动中文" },
+      { style: "concise", lang: "native", text: "简洁中文" }
+    ]),
+    "zh"
+  );
+  assert.deepEqual(combineReplySuggestions(english, native), [
+    { style: "Natural", language: "English", text: "Natural EN" },
+    { style: "Natural", language: "Chinese", text: "自然中文" },
+    { style: "Concise", language: "English", text: "Concise EN" },
+    { style: "Concise", language: "Chinese", text: "简洁中文" },
+    { style: "Playful", language: "English", text: "Play EN" },
+    { style: "Playful", language: "Chinese", text: "互动中文" }
+  ]);
+});
+
+test("buildReplyOptionsFromSuggestions validates combined suggestions", () => {
+  const suggestions = combineReplySuggestions(
+    parseReplySuggestions(
+      JSON.stringify([
+        { style: "natural", lang: "en", text: "Thanks @alice and 100 tips" },
+        { style: "concise", lang: "en", text: "Great!" },
+        { style: "playful", lang: "en", text: "Nice 😄" }
+      ]),
+      "en"
+    ),
+    parseReplySuggestions(
+      JSON.stringify([
+        { style: "natural", lang: "native", text: "谢谢 @alice 的 100 个建议" },
+        { style: "concise", lang: "native", text: "赞同" },
+        { style: "playful", lang: "native", text: "不错" }
+      ]),
+      "zh"
+    )
+  );
+  const options = buildReplyOptionsFromSuggestions(suggestions, "谢谢 @alice 的 100 个建议");
+  assert.equal(options.length, 6);
+  assert.equal(options[0].language, "English");
+  assert.equal(options[1].language, "Chinese");
+  assert.deepEqual(options[0].warnings, []);
+  assert.deepEqual(options[1].warnings, []);
+  assert.ok(options[2].warnings.some((w) => w.includes("@alice")));
 });
 
 test("parseReplySuggestions parses a JSON array and keeps at most six", () => {
