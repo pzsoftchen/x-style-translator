@@ -9,11 +9,17 @@ import {
   buildUserMessage
 } from "./lib/prompt.js";
 import {
-  buildReplyOptions,
+  buildReplyOptionsFromSuggestions,
   buildReplySystemPrompt,
-  buildReplyUserMessage
+  buildReplyUserMessage,
+  combineReplySuggestions,
+  parseReplySuggestions
 } from "./lib/replies.js";
-import { DEFAULT_NATIVE_LANGUAGE } from "./lib/languages.js";
+import {
+  DEFAULT_NATIVE_LANGUAGE,
+  detectedLanguageMatchesNative,
+  getNativeLanguage
+} from "./lib/languages.js";
 
 const REQUEST_TIMEOUT_MS = 45_000;
 const MAX_INPUT_CHARS = 4_000;
@@ -211,6 +217,19 @@ async function translateFromSettings(rawText, previousTranslation = "") {
   };
 }
 
+async function isPostInNativeLanguage(text, nativeLanguage) {
+  if (!text || typeof chrome === "undefined") return false;
+  if (!chrome.i18n || typeof chrome.i18n.detectLanguage !== "function") {
+    return false;
+  }
+  try {
+    const detection = await chrome.i18n.detectLanguage(text);
+    return detectedLanguageMatchesNative(detection, nativeLanguage);
+  } catch {
+    return false;
+  }
+}
+
 async function suggestRepliesFromSettings({ originalPost, draft }) {
   const post = typeof originalPost === "string" ? originalPost.trim() : "";
   if (!post) {
@@ -233,35 +252,86 @@ async function suggestRepliesFromSettings({ originalPost, draft }) {
 
   const { provider, apiKey, model, nativeLanguage, replyPreference } =
     await getProviderConfig();
-  const { parsed, model: usedModel } = await requestChat({
-    provider,
-    apiKey,
-    model,
-    requestOptions: {
-      systemPrompt: buildReplySystemPrompt(replyPreference, nativeLanguage),
-      userMessage: buildReplyUserMessage({
-        originalPost: limitedPost,
-        draft: draftText
-      }),
-      temperature: 0.7,
-      maxTokens: 1_600
-    },
-    emptyMessage: "The model did not return usable reply suggestions. Try again or choose another model."
+  const target = getNativeLanguage(nativeLanguage);
+  const nativeFirst =
+    target.code !== "en"
+      ? await isPostInNativeLanguage(limitedPost, target.code)
+      : false;
+  const userMessage = buildReplyUserMessage({
+    originalPost: limitedPost,
+    draft: draftText
   });
+  const requestForLanguage = (language) =>
+    requestChat({
+      provider,
+      apiKey,
+      model,
+      requestOptions: {
+        systemPrompt: buildReplySystemPrompt(replyPreference, language),
+        userMessage,
+        temperature: 0.7,
+        maxTokens: 900
+      },
+      emptyMessage:
+        "The model did not return usable reply suggestions. Try again or choose another model."
+    });
 
-  const options = buildReplyOptions(parsed.text, draftText, nativeLanguage);
+  let englishResult;
+  let nativeResult = null;
+  if (target.code === "en") {
+    englishResult = await requestForLanguage("en");
+  } else {
+    [englishResult, nativeResult] = await Promise.all([
+      requestForLanguage("en"),
+      requestForLanguage(target.code)
+    ]);
+  }
+
+  const usedModel = englishResult.model;
+  const englishSuggestions = parseReplySuggestions(
+    englishResult.parsed.text,
+    "en"
+  );
+  let suggestions = englishSuggestions;
+  if (nativeResult) {
+    const nativeSuggestions = parseReplySuggestions(
+      nativeResult.parsed.text,
+      target.code
+    );
+    if (!englishSuggestions.length || !nativeSuggestions.length) {
+      throw new TranslateError(
+        "empty_response",
+        "The model did not return usable reply suggestions. Try again or choose another model."
+      );
+    }
+    suggestions = combineReplySuggestions(englishSuggestions, nativeSuggestions, {
+      nativeFirst
+    });
+  }
+
+  const options = buildReplyOptionsFromSuggestions(suggestions, draftText);
   if (!options.length) {
     throw new TranslateError(
       "empty_response",
       "The model did not return usable reply suggestions. Try again or choose another model."
     );
   }
-  if (parsed.finishReason === "length") {
+  const truncationWarning =
+    "Reply may have been truncated. Try again or choose another model.";
+  if (englishResult.parsed.finishReason === "length") {
     for (const option of options) {
-      option.warnings.push("Reply may have been truncated. Try again or choose another model.");
+      if (option.language === "English") {
+        option.warnings.push(truncationWarning);
+      }
     }
   }
-
+  if (nativeResult?.parsed.finishReason === "length") {
+    for (const option of options) {
+      if (option.language !== "English") {
+        option.warnings.push(truncationWarning);
+      }
+    }
+  }
   return {
     options,
     provider: provider.id,
