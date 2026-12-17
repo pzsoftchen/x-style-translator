@@ -112,6 +112,21 @@ test("English README is default and links to the Chinese README", () => {
   assert.match(chinese, /\[English\]\(README\.md\)/);
 });
 
+test("README documents independent reply generation and native-first ordering", () => {
+  const english = readFileSync(
+    new URL("../README.md", import.meta.url),
+    "utf8"
+  );
+  const chinese = readFileSync(
+    new URL("../README.zh.md", import.meta.url),
+    "utf8"
+  );
+  assert.match(english, /generated independently in parallel/i);
+  assert.match(english, /matches your configured native language/i);
+  assert.match(chinese, /独立并行生成/);
+  assert.match(chinese, /原帖语言与配置母语一致/);
+});
+
 test("extension descriptions describe English translation and native-language replies", () => {
   const manifest = JSON.parse(
     readFileSync(new URL("../manifest.json", import.meta.url), "utf8")
