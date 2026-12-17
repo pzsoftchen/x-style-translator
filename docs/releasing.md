@@ -68,6 +68,7 @@ git push origin vX.Y.Z
   ```
 
 - 打开 Chrome Web Store Developer Dashboard，上传新版本 zip，填写商店资料、权限说明和隐私政策链接，提交审核。
+- 上传的 zip 必须来自当前 tag 对应的 GitHub Release，确认商店图标和截图与扩展内最新图标一致。
 - Chrome Web Store 发布凭据不放入 CI，上传保持手动。
 - 提交时提供 `PRIVACY.md` 的公开可访问链接（当前可用：`https://github.com/pzsoftchen/x-style-translator/blob/main/PRIVACY.md`），并确认单一用途、`storage` 权限、X 站点和三家模型服务商域名权限的说明与 `manifest.json`、`PRIVACY.md` 一致。
 

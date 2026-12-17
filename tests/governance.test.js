@@ -80,6 +80,10 @@ test("manifest and package versions stay aligned", () => {
   );
   assert.equal(manifest.version, pkg.version);
   assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
+  for (const part of manifest.version.split(".")) {
+    assert.match(part, /^(0|[1-9]\d{0,4})$/);
+    assert.ok(Number(part) <= 65535);
+  }
 });
 
 test("project declares and ships the MIT license", () => {
