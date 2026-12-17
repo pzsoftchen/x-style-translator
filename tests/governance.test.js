@@ -30,6 +30,20 @@ test("CI checks that normalize did not change tracked files", () => {
   assert.match(workflow, /git diff --exit-code/);
 });
 
+test("CI verifies Agent Notes with the pinned DAB version", () => {
+  const pinned = gateSnapshot.generated.dabVersion.replaceAll(".", "\\.");
+  for (const path of [
+    "../.github/workflows/dab.yml",
+    "../.github/workflows/release.yml"
+  ]) {
+    const content = readFileSync(new URL(path, import.meta.url), "utf8");
+    assert.match(
+      content,
+      new RegExp(`@saydone/dab@${pinned} notes verify --json`)
+    );
+  }
+});
+
 test("gate snapshot requires npm run check as the lint command", () => {
   assert.deepEqual(gateSnapshot.gates.code.commands.lint, {
     command: "npm run check",

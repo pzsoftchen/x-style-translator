@@ -11,7 +11,7 @@ Status: implemented
 - 设置页增加“母语”选择框，可选语言集中在 `src/lib/languages.js` 的 `NATIVE_LANGUAGES`，默认 `zh`（中文（简体））。
 - 设置保存到 `chrome.storage.local` 的 `nativeLanguage` 字段，并同步到 `background.js` 与 `options.js` 的默认设置。
 - 回帖提示词按母语动态生成：非英文母语提供 3 种风格 × 英文/母语共 6 条候选；母语为英文时只提供 3 条英文候选。
-- 解析结果中的 `lang` 为 `native` 时映射到配置母语的显示名；`en` 映射为“英文”，候选卡片继续显示“风格 · 语言”标签。
+- 解析结果中的 `lang` 为 `native` 时映射到配置母语的显示名；`en` 映射为 `English`，候选卡片继续显示“风格 · 语言”标签。
 - 写作偏好、翻译流程和发送给服务商的数据流保持不变。
 
 ## 曾考虑的替代方案

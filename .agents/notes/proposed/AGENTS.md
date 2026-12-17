@@ -1,5 +1,5 @@
 # AGENTS.md — Proposed Agent Notes
-<!-- dab-note-guide: .agents/notes/proposed/AGENTS.md@0.2.3 sha256=639d5de738528e9b99b43713b1c24ef6a502ebe060c8989a58795a79cd88fd10 -->
+<!-- dab-note-guide: .agents/notes/proposed/AGENTS.md@0.2.4 sha256=639d5de738528e9b99b43713b1c24ef6a502ebe060c8989a58795a79cd88fd10 -->
 
 Proposed 记录描述正在评审的提案，不代表已交付行为。
 

@@ -8,7 +8,7 @@ Status: implemented
 
 ## 决策
 
-- 设置页增加两个可选文本域：“翻译附加要求”和“回复建议附加要求”，最多 500 字符，分别保存到 `chrome.storage.local` 的 `translationPreference` 和 `replyPreference`。
+- 设置页增加两个可选文本域：`Translation preferences` 和 `Reply suggestion preferences`，最多 500 字符，分别保存到 `chrome.storage.local` 的 `translationPreference` 和 `replyPreference`。
 - 内置提示词保持固定；`withUserPreferences` 将非空偏好 trim 并截断到 500 字符后追加到提示词末尾，用 `<user_preferences>` 标签包裹，并明确要求不与上方固定规则冲突。
 - `src/lib/prompt.js` 提供 `buildTranslationSystemPrompt(preference)`；`src/lib/replies.js` 提供 `buildReplySystemPrompt(preference)`。
 - `src/background.js` 从设置读取偏好，分别用于翻译和回复建议请求；留空时与默认提示词完全一致。
@@ -29,5 +29,5 @@ Status: implemented
 
 - `tests/prompt.test.js` 覆盖空偏好返回默认提示词、偏好追加和 500 字符截断。
 - `tests/replies.test.js` 覆盖回复提示词偏好追加。
-- Chrome for Testing：设置页保存 `translationPreference` / `replyPreference` 到 `chrome.storage.local`，回复建议请求的 system prompt 包含对应 `<user_preferences>`，风格标签和“换一批”正常显示及重新请求。
+- Chrome for Testing：设置页保存 `translationPreference` / `replyPreference` 到 `chrome.storage.local`，回复建议请求的 system prompt 包含对应 `<user_preferences>`，风格标签和 `Regenerate` 正常显示及重新请求。
 - `npm test`、`npm run check`、`npx --yes @saydone/dab@0.2.2 detect --strict` 和 `node scripts/dab-check.mjs --strict` 通过。

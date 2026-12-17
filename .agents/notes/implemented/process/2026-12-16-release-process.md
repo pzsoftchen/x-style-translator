@@ -31,4 +31,4 @@ Status: implemented
 
 - `tests/release-check.test.js` 覆盖版本一致、版本不一致/非法版本、隐私占位符和缺失文件。
 - `tests/governance.test.js` 覆盖 release workflow 的 tag 触发、strict gate、release check 和 GitHub Release 步骤。
-- `npm test`、`npm run check`、`npm run release:check`、`npx --yes @saydone/dab@0.2.3 detect --strict` 和 `node scripts/dab-check.mjs --strict` 通过。
+- `npm test`、`npm run check`、`npm run release:check`、`npx --yes @saydone/dab@0.2.4 detect --strict` 和 `node scripts/dab-check.mjs --strict` 通过。

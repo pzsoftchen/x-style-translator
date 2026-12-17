@@ -1,5 +1,5 @@
 # Agent 决策记录
-<!-- dab-note-guide: .agents/notes/README.md@0.2.3 sha256=7eaf2b29ef5418fdb2e07075374beb9d49e9f2579fcbb51f7f7797499cdf658f -->
+<!-- dab-note-guide: .agents/notes/README.md@0.2.4 sha256=7eaf2b29ef5418fdb2e07075374beb9d49e9f2579fcbb51f7f7797499cdf658f -->
 
 Agent 决策记录保存本项目长期有效的决策和提案。
 

@@ -1,5 +1,5 @@
 # AGENTS.md — Archived Agent Notes
-<!-- dab-note-guide: .agents/notes/archived/AGENTS.md@0.2.3 sha256=fc023faf31bd17d33abe88691b73742d277f4dbc47c3578504a55e99e87acbbb -->
+<!-- dab-note-guide: .agents/notes/archived/AGENTS.md@0.2.4 sha256=fc023faf31bd17d33abe88691b73742d277f4dbc47c3578504a55e99e87acbbb -->
 
 `archived/` 保存冻结的历史快照，不是当前事实的权威来源。
 

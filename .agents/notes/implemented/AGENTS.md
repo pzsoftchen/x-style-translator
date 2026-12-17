@@ -1,5 +1,5 @@
 # AGENTS.md — Implemented Agent Notes
-<!-- dab-note-guide: .agents/notes/implemented/AGENTS.md@0.2.3 sha256=48d17c98b2acc98e714db2543139cb49c0eeb8e42a835dfcc9af1d10406dee2c -->
+<!-- dab-note-guide: .agents/notes/implemented/AGENTS.md@0.2.4 sha256=48d17c98b2acc98e714db2543139cb49c0eeb8e42a835dfcc9af1d10406dee2c -->
 
 Implemented 记录描述已交付的决策。
 

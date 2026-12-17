@@ -1,5 +1,5 @@
 # AGENTS.md — Rejected Agent Notes
-<!-- dab-note-guide: .agents/notes/rejected/AGENTS.md@0.2.3 sha256=1a9b1c085394c14190ce9c48ce87d6723e8d25ee5ccbf421b1b34fdb0848eeff -->
+<!-- dab-note-guide: .agents/notes/rejected/AGENTS.md@0.2.4 sha256=1a9b1c085394c14190ce9c48ce87d6723e8d25ee5ccbf421b1b34fdb0848eeff -->
 
 Rejected 记录保存选项被拒绝的原因。
 
