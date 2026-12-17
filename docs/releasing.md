@@ -32,6 +32,7 @@
 
 4. 确认 `PRIVACY.md` 的联系方式和数据说明与当前行为一致，权限与 `manifest.json` 一致。
 5. 确认 `README.md` 与 `README.zh.md` 内容同步，并包含本轮功能说明。
+6. 在 release PR 中同步更新 `store/` 上架材料到当前版本：`store/README.md` 的上传包路径/Release 链接、`store/listing.md` 的版本号和 What's new、`store/privacy-practices.md` 的版本号；有 UI/图标变化时同步更新截图和 promo tile。`npm test` 会校验 store 材料版本与 `manifest.json` 一致，CI 会拦截遗漏的 release PR。
 
 ## 版本号
 
