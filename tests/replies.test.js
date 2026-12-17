@@ -74,6 +74,18 @@ test("reply prompt requires direct bilingual replies to the original post", () =
   assert.match(REPLY_SYSTEM_PROMPT, /language name/i);
 });
 
+test("reply prompt analyzes post stance and avoids generic AI phrasing", () => {
+  assert.match(REPLY_SYSTEM_PROMPT, /silently analyze/i);
+  assert.match(REPLY_SYSTEM_PROMPT, /actual point/i);
+  assert.match(REPLY_SYSTEM_PROMPT, /sarcas/i);
+  assert.match(REPLY_SYSTEM_PROMPT, /quoted/i);
+  assert.match(REPLY_SYSTEM_PROMPT, /do not invent/i);
+  assert.match(REPLY_SYSTEM_PROMPT, /AI assistant/i);
+  assert.match(REPLY_SYSTEM_PROMPT, /native Chinese X user/i);
+  assert.match(REPLY_SYSTEM_PROMPT, /whole post/i);
+  assert.match(REPLY_SYSTEM_PROMPT, /conclusion/i);
+});
+
 test("parseReplySuggestions parses a JSON array and keeps at most six", () => {
   const raw = JSON.stringify([
     { style: "natural", lang: "en", text: "Natural EN" },
