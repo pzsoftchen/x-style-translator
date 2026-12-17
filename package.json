@@ -1,6 +1,6 @@
 {
   "name": "x-style-translator",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "license": "MIT",
   "description": "BYOK Chrome extension that translates drafts inside X's composer into natural English.",

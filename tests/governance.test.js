@@ -81,6 +81,19 @@ test("project declares and ships the MIT license", () => {
   assert.match(license, /Permission is hereby granted/);
 });
 
+test("English README is default and links to the Chinese README", () => {
+  const english = readFileSync(
+    new URL("../README.md", import.meta.url),
+    "utf8"
+  );
+  const chinese = readFileSync(
+    new URL("../README.zh.md", import.meta.url),
+    "utf8"
+  );
+  assert.match(english, /\[简体中文\]\(README\.zh\.md\)/);
+  assert.match(chinese, /\[English\]\(README\.md\)/);
+});
+
 test("release workflow validates tags and builds the extension package", () => {
   const releaseWorkflow = readFileSync(
     new URL("../.github/workflows/release.yml", import.meta.url),
