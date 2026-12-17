@@ -2,7 +2,7 @@ English | [简体中文](README.zh.md)
 
 # X Style Translator (BYOK)
 
-A Chrome extension MVP focused on X (Twitter) post and reply composers:
+An open-source BYOK Chrome extension focused on X (Twitter) post and reply composers:
 
 - **BYOK**: use your own OpenAI / DeepSeek / OpenRouter API key
 - Write in Chinese (or any other language) in an X composer and **press Space three times quickly**

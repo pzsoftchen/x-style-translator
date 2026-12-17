@@ -3,7 +3,7 @@
   "version": "0.1.2",
   "private": true,
   "license": "MIT",
-  "description": "BYOK Chrome extension that translates drafts inside X's composer into natural English.",
+  "description": "Open-source BYOK Chrome extension for X: translate post/reply drafts into natural English and generate reply suggestions in English + your native language.",
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.js",

@@ -94,6 +94,20 @@ test("English README is default and links to the Chinese README", () => {
   assert.match(chinese, /\[English\]\(README\.md\)/);
 });
 
+test("extension descriptions describe English translation and native-language replies", () => {
+  const manifest = JSON.parse(
+    readFileSync(new URL("../manifest.json", import.meta.url), "utf8")
+  );
+  const pkg = JSON.parse(
+    readFileSync(new URL("../package.json", import.meta.url), "utf8")
+  );
+  assert.ok(manifest.description.length <= 132);
+  assert.match(manifest.description, /natural English/i);
+  assert.match(manifest.description, /native language/i);
+  assert.match(pkg.description, /natural English/i);
+  assert.match(pkg.description, /native language/i);
+});
+
 test("release workflow validates tags and builds the extension package", () => {
   const releaseWorkflow = readFileSync(
     new URL("../.github/workflows/release.yml", import.meta.url),

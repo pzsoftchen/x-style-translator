@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "X Style Translator (BYOK)",
   "version": "0.1.2",
-  "description": "Rewrite drafts in X's post and reply composer as natural English, using your own AI API key.",
+  "description": "Open-source BYOK Chrome extension for X: translate drafts to natural English and suggest replies in English + native language.",
   "permissions": ["storage"],
   "host_permissions": [
     "https://x.com/*",
