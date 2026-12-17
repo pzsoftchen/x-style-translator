@@ -122,6 +122,17 @@ test("extension descriptions describe English translation and native-language re
   assert.match(pkg.description, /native language/i);
 });
 
+test("extension icons are valid PNG files with matching dimensions", () => {
+  for (const size of [16, 32, 48, 128]) {
+    const png = readFileSync(
+      new URL(`../icons/icon${size}.png`, import.meta.url)
+    );
+    assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+    assert.equal(png.readUInt32BE(16), size);
+    assert.equal(png.readUInt32BE(20), size);
+  }
+});
+
 test("release workflow validates tags and builds the extension package", () => {
   const releaseWorkflow = readFileSync(
     new URL("../.github/workflows/release.yml", import.meta.url),
