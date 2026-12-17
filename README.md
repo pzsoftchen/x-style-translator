@@ -7,7 +7,7 @@ An open-source BYOK Chrome extension focused on X (Twitter) post and reply compo
 - **BYOK**: use your own OpenAI / DeepSeek / OpenRouter API key
 - Write in Chinese (or any other language) in an X composer and **press Space three times quickly**
 - Generates natural English X-style copy and shows a preview first
-- In replies, automatically reads the original post and generates selectable reply suggestions (3 styles × English/native language, default Chinese; follows the draft intent when a draft exists, otherwise generates from the original post)
+- In replies, automatically reads the original post and generates selectable reply suggestions (3 styles × English/native language, default Chinese; follows the draft intent when a draft exists, otherwise generates from the original post); English and native-language suggestions are generated independently in parallel, and native suggestions are shown first when the original post language matches your configured native language
 - Review and click "Replace" to update the draft; it never sends automatically
 - The API key is stored only in local `chrome.storage.local` and is never sent to the developer's server
 - The extension UI is in English; reply suggestions support a configurable native language

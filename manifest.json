@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "X Style Translator (BYOK)",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Open-source BYOK Chrome extension for X: translate drafts to natural English and suggest replies in English + native language.",
   "permissions": ["storage"],
   "host_permissions": [
