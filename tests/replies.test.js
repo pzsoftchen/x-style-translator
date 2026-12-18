@@ -27,6 +27,34 @@ test("buildReplyUserMessage includes the original post and optional draft", () =
   assert.doesNotMatch(withoutDraft, /<draft>/);
 });
 
+test("buildReplyUserMessage includes original author and thread context", () => {
+  const message = buildReplyUserMessage({
+    originalPost:
+      "three taps of Space to get natural English, i like that trigger",
+    originalAuthor: "Matt (@matt_makes)",
+    threadContext: [
+      {
+        author: "Alex (@alex)",
+        text: "I built X Style Translator, an open-source Chrome extension for X."
+      }
+    ],
+    draft: "thanks, 希望能收到你的反馈。"
+  });
+  assert.match(
+    message,
+    /<original_author>\nMatt \(@matt_makes\)\n<\/original_author>/
+  );
+  assert.match(
+    message,
+    /<original_post>\nthree taps of Space to get natural English, i like that trigger\n<\/original_post>/
+  );
+  assert.match(
+    message,
+    /<thread_context>\n\[Alex \(@alex\)\] I built X Style Translator, an open-source Chrome extension for X\.\n<\/thread_context>/
+  );
+  assert.match(message, /<draft>\nthanks, 希望能收到你的反馈。\n<\/draft>/);
+});
+
 test("buildReplySystemPrompt keeps defaults or appends user preferences", () => {
   assert.equal(buildReplySystemPrompt(""), REPLY_SYSTEM_PROMPT);
   const prompt = buildReplySystemPrompt("语气友好一点");
@@ -94,6 +122,17 @@ test("reply prompt analyzes post stance and avoids generic AI phrasing", () => {
   assert.match(REPLY_SYSTEM_PROMPT, /whole post/i);
   assert.match(REPLY_SYSTEM_PROMPT, /conclusion/i);
   assert.match(REPLY_SYSTEM_PROMPT, /do not write in English first/i);
+});
+
+test("reply prompt uses thread context and preserves speaker direction from draft", () => {
+  assert.match(REPLY_SYSTEM_PROMPT, /<thread_context>/);
+  assert.match(REPLY_SYSTEM_PROMPT, /creator/i);
+  assert.match(REPLY_SYSTEM_PROMPT, /speaker role/i);
+  assert.match(REPLY_SYSTEM_PROMPT, /never flip/i);
+  assert.match(REPLY_SYSTEM_PROMPT, /adopt/i);
+  assert.match(REPLY_SYSTEM_PROMPT, /observer/i);
+  assert.match(REPLY_SYSTEM_PROMPT, /sounds like/i);
+  assert.match(REPLY_SYSTEM_PROMPT, /<original_author>/);
 });
 
 test("combineReplySuggestions puts native options first when nativeFirst is set", () => {

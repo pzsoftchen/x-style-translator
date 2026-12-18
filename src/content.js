@@ -355,6 +355,10 @@
         ? {
             type: "SUGGEST_REPLIES",
             originalPost: replyContext.text,
+            originalAuthor: replyContext.author || "",
+            threadContext: Array.isArray(replyContext.thread)
+              ? replyContext.thread
+              : [],
             draft: original
           }
         : {
@@ -596,7 +600,14 @@
     spaceTimestamps = [];
 
     const draft = readEditor(editor).trim();
-    const replyContext = findReplyContext(editor);
+    const inDialog =
+      typeof editor.closest === "function" &&
+      Boolean(editor.closest('[role="dialog"]'));
+    const includePreviousPosts =
+      !inDialog &&
+      typeof location !== "undefined" &&
+      /\/status\//.test(location.pathname || "");
+    const replyContext = findReplyContext(editor, { includePreviousPosts });
     if (!draft && !replyContext) return;
 
     event.preventDefault();
