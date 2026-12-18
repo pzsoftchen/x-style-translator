@@ -46,3 +46,4 @@ gates:
         - "**/CONTRIBUTING*"
         - PRIVACY.md
         - LICENSE
+        - store/**

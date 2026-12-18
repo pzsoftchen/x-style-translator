@@ -127,6 +127,27 @@ test("README documents independent reply generation and native-first ordering", 
   assert.match(chinese, /原帖语言与配置母语一致/);
 });
 
+test("Chrome Web Store materials match the current extension version", () => {
+  const manifest = JSON.parse(
+    readFileSync(new URL("../manifest.json", import.meta.url), "utf8")
+  );
+  const tag = `v${manifest.version}`;
+  const zipName = `x-style-translator-${tag}.zip`;
+  for (const file of [
+    "../store/README.md",
+    "../store/listing.md",
+    "../store/privacy-practices.md"
+  ]) {
+    const content = readFileSync(new URL(file, import.meta.url), "utf8");
+    assert.ok(content.includes(tag), `${file} should mention ${tag}`);
+  }
+  const storeReadme = readFileSync(
+    new URL("../store/README.md", import.meta.url),
+    "utf8"
+  );
+  assert.ok(storeReadme.includes(zipName));
+});
+
 test("extension descriptions describe English translation and native-language replies", () => {
   const manifest = JSON.parse(
     readFileSync(new URL("../manifest.json", import.meta.url), "utf8")
