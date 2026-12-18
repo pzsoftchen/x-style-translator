@@ -24,6 +24,7 @@ import {
 const REQUEST_TIMEOUT_MS = 45_000;
 const MAX_INPUT_CHARS = 4_000;
 const MAX_POST_CHARS = 4_000;
+const MAX_THREAD_CHARS = 4_000;
 const DEFAULT_SETTINGS = {
   provider: "openai",
   apiKey: "",
@@ -230,7 +231,36 @@ async function isPostInNativeLanguage(text, nativeLanguage) {
   }
 }
 
-async function suggestRepliesFromSettings({ originalPost, draft }) {
+function normalizeThreadContext(threadContext) {
+  if (!Array.isArray(threadContext)) return [];
+  const items = [];
+  let remaining = MAX_THREAD_CHARS;
+  for (const item of threadContext) {
+    if (items.length >= 6 || remaining <= 0) break;
+    const text =
+      typeof item === "string"
+        ? item.trim()
+        : String(item?.text || "").trim();
+    if (!text) continue;
+    const author =
+      item && typeof item === "object"
+        ? String(item.author || "").trim().slice(0, 120)
+        : "";
+    const chars = Array.from(text);
+    const limited =
+      chars.length > remaining ? chars.slice(0, remaining).join("") : text;
+    items.push(author ? { author, text: limited } : { text: limited });
+    remaining -= Array.from(limited).length;
+  }
+  return items;
+}
+
+async function suggestRepliesFromSettings({
+  originalPost,
+  draft,
+  originalAuthor,
+  threadContext
+}) {
   const post = typeof originalPost === "string" ? originalPost.trim() : "";
   if (!post) {
     throw new TranslateError("empty_post", "Could not read the original post.");
@@ -249,6 +279,11 @@ async function suggestRepliesFromSettings({ originalPost, draft }) {
     postChars.length > MAX_POST_CHARS
       ? postChars.slice(0, MAX_POST_CHARS).join("")
       : post;
+  const author =
+    typeof originalAuthor === "string"
+      ? originalAuthor.trim().slice(0, 200)
+      : "";
+  const limitedThread = normalizeThreadContext(threadContext);
 
   const { provider, apiKey, model, nativeLanguage, replyPreference } =
     await getProviderConfig();
@@ -259,6 +294,8 @@ async function suggestRepliesFromSettings({ originalPost, draft }) {
       : false;
   const userMessage = buildReplyUserMessage({
     originalPost: limitedPost,
+    originalAuthor: author,
+    threadContext: limitedThread,
     draft: draftText
   });
   const requestForLanguage = (language) =>
@@ -364,6 +401,8 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message.type === "SUGGEST_REPLIES") {
     suggestRepliesFromSettings({
       originalPost: message.originalPost,
+      originalAuthor: message.originalAuthor,
+      threadContext: message.threadContext,
       draft: message.draft
     }).then(
       (result) => sendResponse({ ok: true, ...result }),
