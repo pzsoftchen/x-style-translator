@@ -1,6 +1,6 @@
 # Chrome Web Store Privacy Practices
 
-Copy-paste answers for the Privacy practices tab for v0.1.4.
+Copy-paste answers for the Privacy practices tab for v0.1.5.
 
 ## Single purpose description
 
@@ -23,7 +23,7 @@ Translate drafts typed into X post/reply composers into natural English, and gen
 
 Select the categories matching the dashboard definitions:
 
-- **Website content**: Text typed into the X composer (draft) and, for reply suggestions, the original post text read from the current X page.
+- **Website content**: Text typed into the X composer (draft) and, for reply suggestions, the original post text, the original author display name/handle, and visible parent/root posts in the same conversation thread read from the current X page.
 - **Authentication information**: The third-party model provider API key entered by the user (OpenAI, DeepSeek, or OpenRouter).
 
 If the dashboard treats X drafts/original posts as **Personal communications**, disclose that category as well with the same explanation below.

@@ -1,6 +1,6 @@
 {
   "name": "x-style-translator",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "private": true,
   "license": "MIT",
   "description": "Open-source BYOK Chrome extension for X: translate post/reply drafts into natural English and generate reply suggestions in English + your native language.",

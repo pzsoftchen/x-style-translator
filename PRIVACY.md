@@ -1,6 +1,6 @@
 # Privacy Policy — X Style Translator (BYOK)
 
-Last updated: 2026-12-16
+Last updated: 2026-12-20
 
 This privacy policy describes how the **X Style Translator (BYOK)** Chrome extension handles data for the Chrome Web Store listing.
 
@@ -14,7 +14,7 @@ Users may enter an API key for OpenAI, DeepSeek, or OpenRouter. The key is store
 
 When the user triggers translation (by pressing the space bar three times in an X compose box), the extension sends the draft text directly from the browser to the model provider selected by the user. The developer does not receive, log, or store the text.
 
-When the user triggers reply suggestions in a reply composer, the extension also reads the original post text from the current page and sends it, together with any draft text, directly to the selected provider to generate reply options. The developer does not receive, log, or store the original post text.
+When the user triggers reply suggestions in a reply composer, the extension also reads the original post text, the original author display name/handle, and visible parent/root posts in the same conversation thread from the current page, and sends them together with any draft text directly to the selected provider to generate reply options. The developer does not receive, log, or store the original post text, thread context, or author information.
 
 ### Local settings
 

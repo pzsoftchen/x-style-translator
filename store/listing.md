@@ -1,6 +1,6 @@
 # Chrome Web Store Listing Copy
 
-Copy-paste values for the v0.1.4 submission. The detailed description is plain text ready for the Chrome Web Store description field.
+Copy-paste values for the v0.1.5 submission. The detailed description is plain text ready for the Chrome Web Store description field.
 
 ## Basic fields
 
@@ -28,6 +28,7 @@ FEATURES
 - Independent bilingual generation: English and native-language replies are written separately in parallel, not translated from each other; native-language options appear first when the original post language matches your configured native language.
 - English + your native language: reply suggestions default to English and Chinese (Simplified); choose another native language in Settings, or choose English for English-only suggestions.
 - Direct conversational replies: reply options answer the original author directly instead of paraphrasing the post.
+- Thread-aware context: reads the original author and visible parent/root posts in the conversation so replies keep the right speaker role and draft intent.
 - Optional writing preferences: add extra translation or reply style requirements, up to 500 characters each.
 
 BRING YOUR OWN KEY
@@ -49,12 +50,12 @@ REQUIREMENTS
 - Works on X post and reply composers (x.com and twitter.com); search, direct messages, and email are not supported.
 - Not affiliated with X Corp.
 
-## What's new / version notes (v0.1.4)
+## What's new / version notes (v0.1.5)
 
-- Reply suggestions now analyze the original post's actual point, stance, and tone before replying, reducing generic or off-target replies.
-- English and native-language replies are generated independently in parallel for more natural phrasing.
-- Native-language options are shown first when the original post language matches your configured native language.
-- Includes the refreshed extension icon, English UI, configurable native language, and translation Regenerate from v0.1.3.
+- Reply suggestions now read the original author and visible parent/root posts in the conversation for better context.
+- Replies preserve the draft's speaker role and feedback direction, and avoid adopting the original author's opinion as your own.
+- Avoids generic observer phrasing when the user is the creator or provider being discussed.
+- Includes the reply quality improvements, independent bilingual generation, native-first ordering, refreshed icon, English UI, configurable native language, and translation Regenerate from earlier versions.
 
 ## Graphic assets
 

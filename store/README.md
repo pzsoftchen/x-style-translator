@@ -1,14 +1,14 @@
-# Chrome Web Store 上架准备（v0.1.4）
+# Chrome Web Store 上架准备（v0.1.5）
 
 本目录存放 Chrome Web Store 上架所需的可复制文案和图片素材，不会被打包进扩展 zip。
 
 ## 上传包
 
-- 已下载到本地：`~/Downloads/x-style-translator-v0.1.4.zip`
-- 原始来源：[GitHub Release v0.1.4](https://github.com/pzsoftchen/x-style-translator/releases/tag/v0.1.4)
-- 校验：zip 内 `icons/icon128.png` 与仓库当前图标一致，包含 `LICENSE` 与 `PRIVACY.md`；sha256 `59b7b91d84bf463aba4527914547e74e38d5cb9b711ed3bc95303686f3cf9560`
+- 已下载到本地：`~/Downloads/x-style-translator-v0.1.5.zip`
+- 原始来源：[GitHub Release v0.1.4](https://github.com/pzsoftchen/x-style-translator/releases/tag/v0.1.5)
+- 校验：zip 内 `icons/icon128.png` 与仓库当前图标一致，包含 `LICENSE` 与 `PRIVACY.md`；sha256 见 GitHub Release 附件。
 
-不要上传仓库源码压缩包，也不要修改已发布的 `v0.1.4` tag 或 zip。
+不要上传仓库源码压缩包，也不要修改已发布的 `v0.1.5` tag 或 zip。
 
 ## 文件清单
 
@@ -30,7 +30,7 @@
 ## 上传步骤
 
 1. 注册 Chrome Web Store Developer Dashboard 账号，完成邮箱/两步验证并支付一次性注册费。
-2. 点击 **Add new item**，上传 `~/Downloads/x-style-translator-v0.1.4.zip`。
+2. 点击 **Add new item**，上传 `~/Downloads/x-style-translator-v0.1.5.zip`。
 3. 按 `listing.md` 填写 Store listing 字段和详细描述。
 4. 按 `privacy-practices.md` 填写 Privacy practices 表单。
 5. 上传截图和 Small promo tile，确认扩展图标使用包内 `icons/icon128.png`。
