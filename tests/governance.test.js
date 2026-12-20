@@ -127,6 +127,21 @@ test("README documents independent reply generation and native-first ordering", 
   assert.match(chinese, /原帖语言与配置母语一致/);
 });
 
+test("Chrome Web Store graphic assets exist with expected dimensions", () => {
+  const assets = [
+    ["../store/screenshots/01-settings.png", 1280, 800],
+    ["../store/screenshots/02-translation-preview.png", 1280, 800],
+    ["../store/screenshots/03-reply-suggestions.png", 1280, 800],
+    ["../store/promo/small-promo-440x280.png", 440, 280]
+  ];
+  for (const [path, width, height] of assets) {
+    const png = readFileSync(new URL(path, import.meta.url));
+    assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+    assert.equal(png.readUInt32BE(16), width);
+    assert.equal(png.readUInt32BE(20), height);
+  }
+});
+
 test("Chrome Web Store materials match the current extension version", () => {
   const manifest = JSON.parse(
     readFileSync(new URL("../manifest.json", import.meta.url), "utf8")
