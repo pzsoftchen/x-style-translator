@@ -65,17 +65,72 @@
     return composer ? editable : null;
   }
 
-  function findReplyContext(editor) {
-    if (!isElement(editor)) return null;
+  const TWEET_TEXT_SELECTOR =
+    '[data-testid="tweetText"], div[dir="auto"].whitespace-pre-wrap';
 
-    const scope =
-      editor.closest("article") || editor.closest('[role="dialog"]');
-    if (!scope || typeof scope.querySelectorAll !== "function") return null;
+  function readNodeText(node) {
+    return String(node?.innerText || node?.textContent || "").trim();
+  }
 
-    const inputRoot = editor.parentElement || null;
-    const nodes = scope.querySelectorAll(
-      '[data-testid="tweetText"], div[dir="auto"].whitespace-pre-wrap'
-    );
+  function getNodeAttr(node, name) {
+    return typeof node?.getAttribute === "function"
+      ? node.getAttribute(name)
+      : null;
+  }
+
+  function extractAuthor(node, scope) {
+    let container = null;
+    if (typeof node?.closest === "function") {
+      container = node.closest("article");
+    }
+    if (!container) container = scope;
+
+    let displayName = "";
+    let handle = "";
+    if (container && typeof container.querySelector === "function") {
+      const userName = container.querySelector('[data-testid="User-Name"]');
+      if (userName) {
+        const text = readNodeText(userName);
+        const match = text.match(/@([A-Za-z0-9_]{1,15})/);
+        if (match) {
+          handle = match[1];
+          displayName = text
+            .replace(match[0], "")
+            .replace(/\s*·.*$/, "")
+            .replace(/\s+/g, " ")
+            .trim();
+        } else {
+          displayName = text;
+        }
+      }
+    }
+
+    if (
+      !handle &&
+      container &&
+      typeof container.querySelectorAll === "function"
+    ) {
+      const anchors = container.querySelectorAll("a[href]") || [];
+      for (const anchor of anchors) {
+        const href = getNodeAttr(anchor, "href") || "";
+        const match = href.match(/^\/([A-Za-z0-9_]{1,15})$/);
+        if (!match) continue;
+        handle = match[1];
+        const anchorText = readNodeText(anchor).replace(/^@.*$/, "").trim();
+        if (anchorText) displayName = displayName || anchorText;
+        break;
+      }
+    }
+
+    if (displayName && handle) return `${displayName} (@${handle})`;
+    if (handle) return `@${handle}`;
+    return displayName || null;
+  }
+
+  function collectPosts(root, editor, inputRoot) {
+    if (!root || typeof root.querySelectorAll !== "function") return [];
+    const nodes = root.querySelectorAll(TWEET_TEXT_SELECTOR) || [];
+    const posts = [];
     for (const node of nodes) {
       if (!node || node === editor) continue;
       if (typeof editor.contains === "function" && editor.contains(node)) {
@@ -88,10 +143,57 @@
       ) {
         continue;
       }
-      const text = String(node.innerText || node.textContent || "").trim();
-      if (text) return { text };
+      const text = readNodeText(node);
+      if (!text) continue;
+      posts.push({ text, author: extractAuthor(node, root) });
     }
-    return null;
+    return posts;
+  }
+
+  function collectPreviousThreadPosts(scope, editor) {
+    const posts = [];
+    if (!scope || typeof scope !== "object") return posts;
+    let current = scope;
+    for (let depth = 0; depth < 3 && current; depth += 1) {
+      let sibling = current.previousElementSibling || null;
+      while (sibling && posts.length < 4) {
+        const siblingPosts = collectPosts(sibling, editor, null);
+        for (const post of siblingPosts) posts.push(post);
+        sibling = sibling.previousElementSibling || null;
+      }
+      if (posts.length >= 4) break;
+      const parent = current.parentElement || null;
+      if (!parent || parent.tagName === "MAIN" || parent.tagName === "BODY") {
+        break;
+      }
+      current = parent;
+    }
+    return posts.reverse();
+  }
+
+  function findReplyContext(editor, options = {}) {
+    if (!isElement(editor)) return null;
+
+    const scope =
+      editor.closest("article") || editor.closest('[role="dialog"]');
+    if (!scope || typeof scope.querySelectorAll !== "function") return null;
+
+    const inputRoot = editor.parentElement || null;
+    const posts = collectPosts(scope, editor, inputRoot);
+    if (!posts.length) return null;
+
+    const direct = posts[0];
+    const thread = [];
+    if (options && options.includePreviousPosts) {
+      thread.push(...collectPreviousThreadPosts(scope, editor));
+    }
+    for (const post of posts.slice(1)) thread.push(post);
+
+    return {
+      text: direct.text,
+      author: direct.author || null,
+      thread
+    };
   }
 
   function selectEditorContents(editor) {    const selection = window.getSelection();

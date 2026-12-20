@@ -151,8 +151,8 @@ test("findReplyContext reads the original post from the reply article", () => {
     closest: (selector) => (selector === "article" ? scope : null)
   };
   assert.deepEqual(
-    { ...loadComposer().findReplyContext(editor) },
-    { text: "Original post text" }
+    JSON.parse(JSON.stringify(loadComposer().findReplyContext(editor))),
+    { text: "Original post text", author: null, thread: [] }
   );
 });
 
@@ -175,12 +175,89 @@ test("findReplyContext falls back to a dialog and skips composer content", () =>
       selector === "article" ? null : selector === '[role="dialog"]' ? scope : null
   };
   assert.deepEqual(
-    { ...loadComposer().findReplyContext(editor) },
-    { text: "Post in modal" }
+    JSON.parse(JSON.stringify(loadComposer().findReplyContext(editor))),
+    { text: "Post in modal", author: null, thread: [] }
   );
 });
 
 test("findReplyContext returns null outside a reply context", () => {
   const editor = { closest: () => null };
   assert.equal(loadComposer().findReplyContext(editor), null);
+});
+
+test("findReplyContext extracts the original author when present", () => {
+  const userName = { innerText: "Matt\n@matt_makes\n· 2h" };
+  const tweetText = {
+    innerText: "three taps of Space to get natural English, i like that trigger",
+    closest: () => null
+  };
+  const scope = {
+    querySelectorAll: () => [tweetText],
+    querySelector: (selector) =>
+      selector === '[data-testid="User-Name"]' ? userName : null
+  };
+  const editor = {
+    closest: (selector) => (selector === "article" ? scope : null)
+  };
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(loadComposer().findReplyContext(editor))),
+    {
+      text: "three taps of Space to get natural English, i like that trigger",
+      author: "Matt (@matt_makes)",
+      thread: []
+    }
+  );
+});
+
+test("findReplyContext includes earlier thread posts when requested", () => {
+  const parentName = { innerText: "Alex\n@alex" };
+  const parentText = {
+    innerText: "I built X Style Translator, an open-source Chrome extension for X.",
+    closest: () => null
+  };
+  const parentScope = {
+    querySelectorAll: () => [parentText],
+    querySelector: (selector) =>
+      selector === '[data-testid="User-Name"]' ? parentName : null
+  };
+  const directName = { innerText: "Matt\n@matt_makes" };
+  const directText = {
+    innerText: "three taps of Space to get natural English, i like that trigger",
+    closest: () => null
+  };
+  const scope = {
+    querySelectorAll: () => [directText],
+    querySelector: (selector) =>
+      selector === '[data-testid="User-Name"]' ? directName : null,
+    previousElementSibling: parentScope,
+    parentElement: null
+  };
+  const editor = {
+    closest: (selector) => (selector === "article" ? scope : null)
+  };
+  assert.deepEqual(
+    JSON.parse(
+      JSON.stringify(
+        loadComposer().findReplyContext(editor, { includePreviousPosts: true })
+      )
+    ),
+    {
+      text: "three taps of Space to get natural English, i like that trigger",
+      author: "Matt (@matt_makes)",
+      thread: [
+        {
+          author: "Alex (@alex)",
+          text: "I built X Style Translator, an open-source Chrome extension for X."
+        }
+      ]
+    }
+  );
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(loadComposer().findReplyContext(editor))),
+    {
+      text: "three taps of Space to get natural English, i like that trigger",
+      author: "Matt (@matt_makes)",
+      thread: []
+    }
+  );
 });
